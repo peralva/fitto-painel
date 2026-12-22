@@ -1,0 +1,100 @@
+# Fitto Voltage Overlay
+
+App Android que mostra a **tensão da bateria do carro** em um indicador flutuante sobre qualquer tela da multimídia **Fitto Nagoya NAG-09264**.
+
+A multimídia mede a tensão da própria alimentação (o MCU usa esse valor para desligar em tensão baixa ou alta), mas a barra de status da Fitto não a exibe. Este app lê esse valor e o mostra, sem root, sem ADB e sem adaptador OBD2.
+
+> Projeto não oficial, sem vínculo com a Fitto. Testado apenas no NAG-09264 (firmware `SYSTEM_SOFTWARE_15_NAG-09232_NAG-09264_NAG-09464`). Outros modelos ou versões de firmware podem não funcionar.
+
+## O que faz
+
+- Mostra a tensão (por exemplo `13.8 V`) em um selo flutuante, atualizado a cada segundo.
+- O selo muda de cor conforme a tensão:
+
+  | Cor      | Faixa            |
+  | -------- | ---------------- |
+  | Laranja  | abaixo de 11,8 V |
+  | Verde    | de 11,8 a 15 V   |
+  | Vermelho | acima de 15 V    |
+  | Cinza    | sem leitura      |
+
+- **Tocar** no selo abre a tela do app.
+- **Segurar** o selo entra no modo de ajuste de tamanho, com os botões `-`, `+` e `OK`. Ele sai sozinho após 8 s sem uso. O tamanho vai de 12 a 72 sp e fica salvo.
+- **Arrastar** move o selo. A posição fica salva.
+- Reabre sozinho quando a multimídia liga, se o selo estava ativado.
+
+## Instalação
+
+1. Baixe o APK na página de [releases](../../releases) e copie-o para um pendrive.
+2. No aparelho, abra o APK pelo gerenciador de arquivos (pode ser preciso permitir fontes desconhecidas).
+3. Abra **Tensão Fitto**, toque em **Conceder permissão de sobreposição** e ative a permissão para o app.
+4. Volte e toque em **Mostrar tensão na tela**.
+
+A tela principal também mostra o valor bruto recebido do MCU e a mensagem de erro, se houver, o que ajuda no diagnóstico.
+
+## Como funciona
+
+A firmware da Fitto (plataforma IMT, RK3326, sistema real Android 11) tem um serviço próprio do MCU, `im_mcu_service`, com a interface `android.mcu.IMcuManager`. O método `getPowerVoltage()` devolve a tensão de alimentação medida pelo MCU.
+
+As classes `android.mcu.*` são marcadas como API oculta bloqueada no Android 11, então não podem ser usadas por reflexão. O app refaz a chamada Binder à mão, com os valores extraídos da firmware oficial:
+
+| Item                  | Valor                              |
+| --------------------- | ---------------------------------- |
+| Serviço               | `im_mcu_service`                   |
+| Descritor da interface | `android.mcu.IMcuManager`         |
+| Código da transação   | `32` (`TRANSACTION_getPowerVoltage`) |
+| Retorno               | `int` lido com `Parcel.readInt()`  |
+
+O serviço é obtido por `android.os.ServiceManager.getService` (API oculta da lista "unsupported", acessível com `targetSdk 28`). O serviço do MCU não verifica permissões e o SELinux da firmware está em modo permissivo, por isso um app comum consegue chamá-lo.
+
+### Unidade da tensão
+
+O código da firmware não documenta a unidade do inteiro (0,1 V, 0,01 V ou mV). Como uma bateria de 12 ou 24 V fica entre 6 e 36 V, os três intervalos possíveis (60–360, 600–3600 e 6000–36000) não se sobrepõem, e a unidade é deduzida pela magnitude. Valores fora desses intervalos são tratados como leitura inválida.
+
+## Limitações
+
+- O indicador é uma janela sobreposta, não um item da barra de status. A barra superior é desenhada pelo launcher da Fitto e não aceita itens novos sem alterar a firmware.
+- Depende da permissão "Exibir sobre outros apps".
+- Em firmwares diferentes, o nome do serviço, o descritor ou o código da transação podem mudar. Nesse caso a tela principal mostra o erro.
+- O APK da release é de debug (assinado com a chave de debug), próprio para instalação manual.
+- O launcher da Fitto reage mal a apps sem ícone: a tela inicial pisca enquanto o app está instalado. O app inclui um ícone por esse motivo.
+
+## Compilar
+
+Requisitos: JDK 17 e Android SDK com `platforms;android-30` e `build-tools`.
+
+```sh
+export ANDROID_HOME=/caminho/do/android-sdk
+./gradlew testDebugUnitTest assembleDebug
+```
+
+O APK sai em `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Testes
+
+Os testes unitários (JUnit 4, sem dispositivo) cobrem a lógica pura:
+
+- `VoltageParserTest`: dedução da unidade, limites, formatação e níveis de cor.
+- `ReadingTest`: conversão da leitura, falhas e comparação do que é exibido.
+- `TextSizeScaleTest`: limites e passo do tamanho do texto.
+
+```sh
+./gradlew testDebugUnitTest
+```
+
+O acesso ao serviço do MCU, o overlay e os gestos dependem do aparelho e não têm teste automatizado.
+
+## Estrutura
+
+```text
+app/src/main/java/app/fittovoltage/
+  McuVoltageSource.java   chamada Binder ao im_mcu_service
+  VoltagePoller.java      leitura periódica em thread de fundo
+  OverlayService.java     selo flutuante e gestos
+  MainActivity.java       permissão, liga/desliga e diagnóstico
+  BootReceiver.java       reabre o selo ao ligar a multimídia
+  VoltageParser.java      unidade, formatação e níveis
+  Reading.java            resultado de uma leitura
+  TextSizeScale.java      regras do tamanho do texto
+  Prefs.java              preferências (posição, tamanho, início automático)
+```
