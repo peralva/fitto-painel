@@ -86,15 +86,17 @@ O acesso ao serviço do MCU, o overlay e os gestos dependem do aparelho e não t
 
 ## Estrutura
 
+Escrito em Kotlin.
+
 ```text
-app/src/main/java/app/fittovoltage/
-  McuVoltageSource.java   chamada Binder ao im_mcu_service
-  VoltagePoller.java      leitura periódica em thread de fundo
-  OverlayService.java     selo flutuante e gestos
-  MainActivity.java       permissão, liga/desliga e diagnóstico
-  BootReceiver.java       reabre o selo ao ligar a multimídia
-  VoltageParser.java      unidade, formatação e níveis
-  Reading.java            resultado de uma leitura
-  TextSizeScale.java      regras do tamanho do texto
-  Prefs.java              preferências (posição, tamanho, início automático)
+app/src/main/kotlin/app/fittovoltage/
+  McuVoltageSource.kt   chamada Binder ao im_mcu_service
+  VoltagePoller.kt      leitura periódica em thread de fundo
+  OverlayService.kt     selo flutuante e gestos
+  MainActivity.kt       permissão, liga/desliga e diagnóstico
+  BootReceiver.kt       reabre o selo ao ligar a multimídia
+  VoltageParser.kt      unidade, formatação e níveis
+  Reading.kt            resultado de uma leitura
+  TextSizeScale.kt      regras do tamanho do texto
+  Prefs.kt              preferências (posição, tamanho, início automático)
 ```
