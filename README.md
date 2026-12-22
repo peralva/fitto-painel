@@ -18,8 +18,8 @@ A multimídia mede a tensão da própria alimentação (o MCU usa esse valor par
   | Vermelho | acima de 15 V    |
   | Cinza    | sem leitura      |
 
-- **Tocar** no selo abre a tela do app.
-- **Segurar** o selo entra no modo de ajuste de tamanho, com os botões `-`, `+` e `OK`. Ele sai sozinho após 8 s sem uso. O tamanho vai de 12 a 72 sp e fica salvo.
+- **Tocar** no selo abre as opções de tamanho, com os botões `-`, `+` e `OK`. Elas saem sozinhas após 8 s sem uso. O tamanho vai de 12 a 72 sp e fica salvo.
+- **Segurar** o selo por 1 segundo abre a tela de configurações do app.
 - **Arrastar** move o selo. A posição fica salva.
 - Reabre sozinho quando a multimídia liga, se o selo estava ativado.
 
@@ -78,6 +78,7 @@ Os testes unitários (JUnit 4, sem dispositivo) cobrem a lógica pura:
 - `ReadingTest`: conversão da leitura, falhas e comparação do que é exibido.
 - `TextSizeScaleTest`: limites e passo do tamanho do texto.
 - `DragTrackerTest`: posição do selo ao arrastar.
+- `PressTrackerTest`: diferença entre toque, segurar e arrastar.
 
 ```sh
 ./gradlew testDebugUnitTest
@@ -95,6 +96,7 @@ app/src/main/kotlin/app/fittovoltage/
   VoltagePoller.kt      leitura periódica em thread de fundo
   OverlayService.kt     selo flutuante e gestos
   DragTracker.kt        posição do selo ao arrastar
+  PressTracker.kt       decide entre toque e segurar
   MainActivity.kt       permissão, liga/desliga e diagnóstico
   BootReceiver.kt       reabre o selo ao ligar a multimídia
   VoltageParser.kt      unidade, formatação e níveis

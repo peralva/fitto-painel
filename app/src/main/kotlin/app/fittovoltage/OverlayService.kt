@@ -15,7 +15,6 @@ import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
 import android.util.TypedValue
-import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -28,13 +27,19 @@ import kotlin.math.roundToInt
 /**
  * Serviço em primeiro plano que mantém a tensão sempre visível sobre qualquer tela.
  *
- * Gestos no indicador: tocar abre a tela do app; segurar entra no modo de ajuste de tamanho
- * (botões - e +, com OK para sair); arrastar move o indicador.
+ * Gestos no indicador: tocar abre as opções de tamanho (botões - e +, com OK para sair);
+ * segurar por 1 segundo abre a tela de configurações do app; arrastar move o indicador.
  */
 class OverlayService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
     private val exitEditMode = Runnable { setEditing(false) }
+    private val pressTracker = PressTracker()
+    private val longPressAction = Runnable {
+        if (pressTracker.onLongPressTimeout()) {
+            openSettingsScreen()
+        }
+    }
 
     private lateinit var windowManager: WindowManager
     private lateinit var layoutParams: WindowManager.LayoutParams
@@ -137,19 +142,42 @@ class OverlayService : Service() {
         refreshLayout()
     }
 
-    private fun handleDrag(event: MotionEvent) {
+    private fun startPress(event: MotionEvent) {
+        dragTracker.onDown(layoutParams.x, layoutParams.y, event.rawX, event.rawY)
+        pressTracker.onDown()
+        handler.postDelayed(longPressAction, PressTracker.LONG_PRESS_MS)
+    }
+
+    private fun movePress(event: MotionEvent) {
+        val position = dragTracker.onMove(event.rawX, event.rawY) ?: return
+        pressTracker.onMoveBeyondSlop()
+        handler.removeCallbacks(longPressAction)
+        moveTo(position)
+    }
+
+    private fun endPress() {
+        handler.removeCallbacks(longPressAction)
+        if (dragTracker.isDragging) {
+            prefs.setPosition(layoutParams.x, layoutParams.y)
+        }
+        dragTracker.onUp()
+        if (pressTracker.onUp() == PressResult.TAP && !editing) {
+            setEditing(true)
+        }
+    }
+
+    private fun cancelPress() {
+        handler.removeCallbacks(longPressAction)
+        dragTracker.onUp()
+        pressTracker.onCancel()
+    }
+
+    private fun handleTouch(event: MotionEvent) {
         when (event.action) {
-            MotionEvent.ACTION_DOWN ->
-                dragTracker.onDown(layoutParams.x, layoutParams.y, event.rawX, event.rawY)
-            MotionEvent.ACTION_MOVE ->
-                dragTracker.onMove(event.rawX, event.rawY)?.let { moveTo(it) }
-            MotionEvent.ACTION_UP -> {
-                if (dragTracker.isDragging) {
-                    prefs.setPosition(layoutParams.x, layoutParams.y)
-                }
-                dragTracker.onUp()
-            }
-            MotionEvent.ACTION_CANCEL -> dragTracker.onUp()
+            MotionEvent.ACTION_DOWN -> startPress(event)
+            MotionEvent.ACTION_MOVE -> movePress(event)
+            MotionEvent.ACTION_UP -> endPress()
+            MotionEvent.ACTION_CANCEL -> cancelPress()
         }
     }
 
@@ -176,10 +204,8 @@ class OverlayService : Service() {
         root.background = background
 
         dragTracker = DragTracker(ViewConfiguration.get(this).scaledTouchSlop)
-        val detector = GestureDetector(this, OverlayGestures())
         root.setOnTouchListener { _, event ->
-            detector.onTouchEvent(event)
-            handleDrag(event)
+            handleTouch(event)
             true
         }
         applySize()
@@ -231,6 +257,7 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(exitEditMode)
+        handler.removeCallbacks(longPressAction)
         poller?.stop()
         if (viewAdded) {
             windowManager.removeView(root)
@@ -240,25 +267,6 @@ class OverlayService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
-
-    /** Interpreta os gestos de toque e de segurar no indicador (o arrastar é tratado por [DragTracker]). */
-    private inner class OverlayGestures : GestureDetector.SimpleOnGestureListener() {
-
-        override fun onDown(e: MotionEvent?): Boolean = true
-
-        override fun onSingleTapUp(e: MotionEvent?): Boolean {
-            if (!editing) {
-                openSettingsScreen()
-            }
-            return true
-        }
-
-        override fun onLongPress(e: MotionEvent?) {
-            if (!editing) {
-                setEditing(true)
-            }
-        }
-    }
 
     companion object {
         private const val CHANNEL_ID = "fitto_voltage"
