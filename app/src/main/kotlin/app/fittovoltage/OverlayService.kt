@@ -27,7 +27,7 @@ import kotlin.math.roundToInt
 /**
  * Serviço em primeiro plano que mantém a tensão sempre visível sobre qualquer tela.
  *
- * Gestos no indicador: tocar abre as opções de tamanho (botões - e +, com OK para sair);
+ * Gestos no indicador: tocar abre as opções de tamanho (botões - e +) e tocar de novo as fecha;
  * segurar por 1 segundo abre a tela de configurações do app; arrastar move o indicador.
  */
 class OverlayService : Service() {
@@ -47,7 +47,6 @@ class OverlayService : Service() {
     private lateinit var minusView: TextView
     private lateinit var valueView: TextView
     private lateinit var plusView: TextView
-    private lateinit var okView: TextView
     private lateinit var background: GradientDrawable
     private lateinit var prefs: Prefs
     private lateinit var dragTracker: DragTracker
@@ -97,7 +96,6 @@ class OverlayService : Service() {
         minusView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         valueView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         plusView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
-        okView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
     }
 
     private fun refreshLayout() {
@@ -126,7 +124,6 @@ class OverlayService : Service() {
         val visibility = if (value) View.VISIBLE else View.GONE
         minusView.visibility = visibility
         plusView.visibility = visibility
-        okView.visibility = visibility
         background.setStroke(if (value) dp(2) else 0, Color.WHITE)
         refreshLayout()
         scheduleEditTimeout()
@@ -161,8 +158,8 @@ class OverlayService : Service() {
             prefs.setPosition(layoutParams.x, layoutParams.y)
         }
         dragTracker.onUp()
-        if (pressTracker.onUp() == PressResult.TAP && !editing) {
-            setEditing(true)
+        if (pressTracker.onUp() == PressResult.TAP) {
+            setEditing(!editing)
         }
     }
 
@@ -191,12 +188,10 @@ class OverlayService : Service() {
         valueView = label(VoltageParser.format(Double.NaN))
         valueView.setPadding(dp(6), 0, dp(6), 0)
         plusView = editButton("+") { changeSize(TextSizeScale.increase(textSizeSp)) }
-        okView = editButton("OK") { setEditing(false) }
 
         root.addView(minusView)
         root.addView(valueView)
         root.addView(plusView)
-        root.addView(okView)
 
         background = GradientDrawable()
         background.cornerRadius = dp(10).toFloat()

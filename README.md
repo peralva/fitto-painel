@@ -18,7 +18,7 @@ A multimídia mede a tensão da própria alimentação (o MCU usa esse valor par
   | Vermelho | acima de 15 V    |
   | Cinza    | sem leitura      |
 
-- **Tocar** no selo abre as opções de tamanho, com os botões `-`, `+` e `OK`. Elas saem sozinhas após 8 s sem uso. O tamanho vai de 12 a 72 sp e fica salvo.
+- **Tocar** no selo abre as opções de tamanho, com os botões `-` e `+`. Tocar no selo de novo as fecha, e elas também saem sozinhas após 8 s sem uso. O tamanho vai de 12 a 72 sp e fica salvo.
 - **Segurar** o selo por 1 segundo abre a tela de configurações do app.
 - **Arrastar** move o selo. A posição fica salva.
 - Reabre sozinho quando a multimídia liga, se o selo estava ativado.

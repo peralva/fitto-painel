@@ -72,8 +72,8 @@ class MainActivity : Activity() {
         val hint = TextView(this)
         hint.textSize = 16f
         hint.setPadding(0, 16, 0, 16)
-        hint.text = "No indicador: toque para ajustar o tamanho, segure por 1 segundo para abrir " +
-            "esta tela e arraste para mover."
+        hint.text = "No indicador: toque para ajustar o tamanho (toque de novo para fechar), " +
+            "segure por 1 segundo para abrir esta tela e arraste para mover."
         root.addView(hint)
 
         root.addView(button("Conceder permissão de sobreposição") { requestOverlayPermission() })
