@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.fittovoltage'
+    compileSdk 30
+
+    defaultConfig {
+        applicationId 'app.fittovoltage'
+        minSdk 26
+        // targetSdk 28 mantém acessível a API oculta ServiceManager.getService (lista "unsupported"),
+        // usada para falar com o serviço im_mcu_service da multimídia (Android 11).
+        targetSdk 28
+        versionCode 1
+        versionName '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
