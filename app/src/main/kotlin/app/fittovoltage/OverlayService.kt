@@ -19,6 +19,7 @@ import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -44,6 +45,7 @@ class OverlayService : Service() {
     private lateinit var okView: TextView
     private lateinit var background: GradientDrawable
     private lateinit var prefs: Prefs
+    private lateinit var dragTracker: DragTracker
     private var poller: VoltagePoller? = null
     private var textSizeSp = TextSizeScale.DEFAULT_SP
     private var editing = false
@@ -129,6 +131,28 @@ class OverlayService : Service() {
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
+    private fun moveTo(position: Position) {
+        layoutParams.x = position.x
+        layoutParams.y = position.y
+        refreshLayout()
+    }
+
+    private fun handleDrag(event: MotionEvent) {
+        when (event.action) {
+            MotionEvent.ACTION_DOWN ->
+                dragTracker.onDown(layoutParams.x, layoutParams.y, event.rawX, event.rawY)
+            MotionEvent.ACTION_MOVE ->
+                dragTracker.onMove(event.rawX, event.rawY)?.let { moveTo(it) }
+            MotionEvent.ACTION_UP -> {
+                if (dragTracker.isDragging) {
+                    prefs.setPosition(layoutParams.x, layoutParams.y)
+                }
+                dragTracker.onUp()
+            }
+            MotionEvent.ACTION_CANCEL -> dragTracker.onUp()
+        }
+    }
+
     private fun buildView() {
         root = LinearLayout(this)
         root.orientation = LinearLayout.HORIZONTAL
@@ -151,13 +175,12 @@ class OverlayService : Service() {
         background.setColor(colorFor(VoltageLevel.UNKNOWN))
         root.background = background
 
+        dragTracker = DragTracker(ViewConfiguration.get(this).scaledTouchSlop)
         val detector = GestureDetector(this, OverlayGestures())
         root.setOnTouchListener { _, event ->
-            val handled = detector.onTouchEvent(event)
-            if (event.action == MotionEvent.ACTION_UP) {
-                prefs.setPosition(layoutParams.x, layoutParams.y)
-            }
-            handled
+            detector.onTouchEvent(event)
+            handleDrag(event)
+            true
         }
         applySize()
     }
@@ -218,7 +241,7 @@ class OverlayService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    /** Interpreta os gestos no indicador: toque, segurar e arrastar. */
+    /** Interpreta os gestos de toque e de segurar no indicador (o arrastar é tratado por [DragTracker]). */
     private inner class OverlayGestures : GestureDetector.SimpleOnGestureListener() {
 
         override fun onDown(e: MotionEvent?): Boolean = true
@@ -234,18 +257,6 @@ class OverlayService : Service() {
             if (!editing) {
                 setEditing(true)
             }
-        }
-
-        override fun onScroll(
-            e1: MotionEvent?,
-            e2: MotionEvent?,
-            distanceX: Float,
-            distanceY: Float,
-        ): Boolean {
-            layoutParams.x -= distanceX.roundToInt()
-            layoutParams.y -= distanceY.roundToInt()
-            refreshLayout()
-            return true
         }
     }
 

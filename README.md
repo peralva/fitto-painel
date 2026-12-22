@@ -77,6 +77,7 @@ Os testes unitários (JUnit 4, sem dispositivo) cobrem a lógica pura:
 - `VoltageParserTest`: dedução da unidade, limites, formatação e níveis de cor.
 - `ReadingTest`: conversão da leitura, falhas e comparação do que é exibido.
 - `TextSizeScaleTest`: limites e passo do tamanho do texto.
+- `DragTrackerTest`: posição do selo ao arrastar.
 
 ```sh
 ./gradlew testDebugUnitTest
@@ -93,6 +94,7 @@ app/src/main/kotlin/app/fittovoltage/
   McuVoltageSource.kt   chamada Binder ao im_mcu_service
   VoltagePoller.kt      leitura periódica em thread de fundo
   OverlayService.kt     selo flutuante e gestos
+  DragTracker.kt        posição do selo ao arrastar
   MainActivity.kt       permissão, liga/desliga e diagnóstico
   BootReceiver.kt       reabre o selo ao ligar a multimídia
   VoltageParser.kt      unidade, formatação e níveis
