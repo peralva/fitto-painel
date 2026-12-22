@@ -15,10 +15,10 @@ import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
 import android.util.TypedValue
-import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -27,13 +27,19 @@ import kotlin.math.roundToInt
 /**
  * Serviço em primeiro plano que mantém a tensão sempre visível sobre qualquer tela.
  *
- * Gestos no indicador: tocar abre a tela do app; segurar entra no modo de ajuste de tamanho
- * (botões - e +, com OK para sair); arrastar move o indicador.
+ * Gestos no indicador: tocar abre as opções de tamanho (botões - e +) e tocar de novo as fecha;
+ * segurar por 1 segundo abre a tela de configurações do app; arrastar move o indicador.
  */
 class OverlayService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
     private val exitEditMode = Runnable { setEditing(false) }
+    private val pressTracker = PressTracker()
+    private val longPressAction = Runnable {
+        if (pressTracker.onLongPressTimeout()) {
+            openSettingsScreen()
+        }
+    }
 
     private lateinit var windowManager: WindowManager
     private lateinit var layoutParams: WindowManager.LayoutParams
@@ -41,9 +47,9 @@ class OverlayService : Service() {
     private lateinit var minusView: TextView
     private lateinit var valueView: TextView
     private lateinit var plusView: TextView
-    private lateinit var okView: TextView
     private lateinit var background: GradientDrawable
     private lateinit var prefs: Prefs
+    private lateinit var dragTracker: DragTracker
     private var poller: VoltagePoller? = null
     private var textSizeSp = TextSizeScale.DEFAULT_SP
     private var editing = false
@@ -90,7 +96,6 @@ class OverlayService : Service() {
         minusView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         valueView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         plusView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
-        okView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
     }
 
     private fun refreshLayout() {
@@ -119,7 +124,6 @@ class OverlayService : Service() {
         val visibility = if (value) View.VISIBLE else View.GONE
         minusView.visibility = visibility
         plusView.visibility = visibility
-        okView.visibility = visibility
         background.setStroke(if (value) dp(2) else 0, Color.WHITE)
         refreshLayout()
         scheduleEditTimeout()
@@ -127,6 +131,51 @@ class OverlayService : Service() {
 
     private fun openSettingsScreen() {
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    private fun moveTo(position: Position) {
+        layoutParams.x = position.x
+        layoutParams.y = position.y
+        refreshLayout()
+    }
+
+    private fun startPress(event: MotionEvent) {
+        dragTracker.onDown(layoutParams.x, layoutParams.y, event.rawX, event.rawY)
+        pressTracker.onDown()
+        handler.postDelayed(longPressAction, PressTracker.LONG_PRESS_MS)
+    }
+
+    private fun movePress(event: MotionEvent) {
+        val position = dragTracker.onMove(event.rawX, event.rawY) ?: return
+        pressTracker.onMoveBeyondSlop()
+        handler.removeCallbacks(longPressAction)
+        moveTo(position)
+    }
+
+    private fun endPress() {
+        handler.removeCallbacks(longPressAction)
+        if (dragTracker.isDragging) {
+            prefs.setPosition(layoutParams.x, layoutParams.y)
+        }
+        dragTracker.onUp()
+        if (pressTracker.onUp() == PressResult.TAP) {
+            setEditing(!editing)
+        }
+    }
+
+    private fun cancelPress() {
+        handler.removeCallbacks(longPressAction)
+        dragTracker.onUp()
+        pressTracker.onCancel()
+    }
+
+    private fun handleTouch(event: MotionEvent) {
+        when (event.action) {
+            MotionEvent.ACTION_DOWN -> startPress(event)
+            MotionEvent.ACTION_MOVE -> movePress(event)
+            MotionEvent.ACTION_UP -> endPress()
+            MotionEvent.ACTION_CANCEL -> cancelPress()
+        }
     }
 
     private fun buildView() {
@@ -139,25 +188,20 @@ class OverlayService : Service() {
         valueView = label(VoltageParser.format(Double.NaN))
         valueView.setPadding(dp(6), 0, dp(6), 0)
         plusView = editButton("+") { changeSize(TextSizeScale.increase(textSizeSp)) }
-        okView = editButton("OK") { setEditing(false) }
 
         root.addView(minusView)
         root.addView(valueView)
         root.addView(plusView)
-        root.addView(okView)
 
         background = GradientDrawable()
         background.cornerRadius = dp(10).toFloat()
         background.setColor(colorFor(VoltageLevel.UNKNOWN))
         root.background = background
 
-        val detector = GestureDetector(this, OverlayGestures())
+        dragTracker = DragTracker(ViewConfiguration.get(this).scaledTouchSlop)
         root.setOnTouchListener { _, event ->
-            val handled = detector.onTouchEvent(event)
-            if (event.action == MotionEvent.ACTION_UP) {
-                prefs.setPosition(layoutParams.x, layoutParams.y)
-            }
-            handled
+            handleTouch(event)
+            true
         }
         applySize()
     }
@@ -208,6 +252,7 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(exitEditMode)
+        handler.removeCallbacks(longPressAction)
         poller?.stop()
         if (viewAdded) {
             windowManager.removeView(root)
@@ -217,37 +262,6 @@ class OverlayService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
-
-    /** Interpreta os gestos no indicador: toque, segurar e arrastar. */
-    private inner class OverlayGestures : GestureDetector.SimpleOnGestureListener() {
-
-        override fun onDown(e: MotionEvent?): Boolean = true
-
-        override fun onSingleTapUp(e: MotionEvent?): Boolean {
-            if (!editing) {
-                openSettingsScreen()
-            }
-            return true
-        }
-
-        override fun onLongPress(e: MotionEvent?) {
-            if (!editing) {
-                setEditing(true)
-            }
-        }
-
-        override fun onScroll(
-            e1: MotionEvent?,
-            e2: MotionEvent?,
-            distanceX: Float,
-            distanceY: Float,
-        ): Boolean {
-            layoutParams.x -= distanceX.roundToInt()
-            layoutParams.y -= distanceY.roundToInt()
-            refreshLayout()
-            return true
-        }
-    }
 
     companion object {
         private const val CHANNEL_ID = "fitto_voltage"
