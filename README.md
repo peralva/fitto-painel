@@ -145,10 +145,14 @@ app/src/main/kotlin/app/fittopainel/
   VehicleStateReader.kt lê ACC e ré do MCU
   DragTracker.kt        posição do selo ao arrastar
   PressTracker.kt       decide entre toque e segurar
-  MainActivity.kt       permissão, liga/desliga e diagnóstico
+  MainActivity.kt       configurações: caixas dos selos, permissões e acesso ao diagnóstico
   BootReceiver.kt       abre os selos ao ligar a multimídia
   VoltageParser.kt      unidade, formatação e níveis
   Reading.kt            resultado de uma leitura
   TextSizeScale.kt      regras do tamanho do texto
   Prefs.kt              preferências por selo (ativado, posição e tamanho)
 ```
+
+## Licença
+
+Distribuído sob a [licença MIT](LICENSE).
