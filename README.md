@@ -1,15 +1,17 @@
-# Fitto Voltage Overlay
+# Fitto Painel
 
-App Android que mostra a **tensão da bateria do carro** em um indicador flutuante sobre qualquer tela da multimídia **Fitto Nagoya NAG-09264**.
+App Android que mostra dados do carro em **selos flutuantes** sobre qualquer tela da multimídia **Fitto Nagoya NAG-09264**: tensão da bateria, velocidade, ACC (ignição) e ré.
 
-A multimídia mede a tensão da própria alimentação (o MCU usa esse valor para desligar em tensão baixa ou alta), mas a barra de status da Fitto não a exibe. Este app lê esse valor e o mostra, sem root, sem ADB e sem adaptador OBD2.
+A multimídia mede a tensão da própria alimentação (o MCU usa esse valor para desligar em tensão baixa ou alta) e recebe sinais do carro, como ACC e ré, mas a barra de status da Fitto não exibe nada disso. Este app lê esses valores e os mostra, sem root, sem ADB e sem adaptador OBD2. Inclui também uma tela de diagnóstico que mostra o que o MCU informa.
+
+> Antes se chamava Fitto Voltage Overlay. O identificador do app mudou de `app.fittovoltage` para `app.fittopainel`, então o Android o trata como outro app: desinstale o antigo (**Tensão Fitto**) ao instalar este, senão os dois desenham selos ao mesmo tempo.
 
 > Projeto não oficial, sem vínculo com a Fitto. Testado apenas no NAG-09264 (firmware `SYSTEM_SOFTWARE_15_NAG-09232_NAG-09264_NAG-09464`). Outros modelos ou versões de firmware podem não funcionar.
 
 ## O que faz
 
 - Mostra a tensão (por exemplo `13.8 V`) em um selo flutuante, atualizado a cada segundo.
-- O selo muda de cor conforme a tensão:
+- O selo da tensão muda de cor conforme o valor:
 
   | Cor      | Faixa            |
   | -------- | ---------------- |
@@ -38,7 +40,7 @@ A multimídia mede a tensão da própria alimentação (o MCU usa esse valor par
 
 1. Baixe o APK na página de [releases](../../releases) e copie-o para um pendrive.
 2. No aparelho, abra o APK pelo gerenciador de arquivos (pode ser preciso permitir fontes desconhecidas).
-3. Abra **Tensão Fitto**. O app abre sozinho a tela do Android para a permissão de sobreposição; ative-a para o app. Se você sair sem ativar, feche e abra o app de novo para o pedido voltar.
+3. Abra **Painel Fitto**. O app abre sozinho a tela do Android para a permissão de sobreposição; ative-a para o app. Se você sair sem ativar, feche e abra o app de novo para o pedido voltar.
 4. Volte ao app: os selos aparecem sozinhos. Conceda também a permissão de localização, usada pelo selo de velocidade.
 
 A tela principal também mostra o valor bruto recebido do MCU e a mensagem de erro, se houver, o que ajuda no diagnóstico.
@@ -107,7 +109,7 @@ Os testes unitários (JUnit 4, sem dispositivo) cobrem a lógica pura:
 - `GpsSpeedFormatterTest`: conversão e descrição da velocidade do GPS.
 - `VehicleStateTest`: quando os selos de ACC e ré aparecem e a leitura dos dois sinais.
 - `BadgeVisibilityTest`: quando cada selo aparece, combinando a opção ativada e o estado do carro.
-- `PrefKeysTest`: chaves das preferências por selo, com as chaves antigas preservadas na tensão.
+- `PrefKeysTest`: chaves das preferências de cada selo, sem repetição entre eles.
 
 ```sh
 ./gradlew testDebugUnitTest
@@ -120,7 +122,7 @@ O acesso ao serviço do MCU, o overlay e os gestos dependem do aparelho e não t
 Escrito em Kotlin.
 
 ```text
-app/src/main/kotlin/app/fittovoltage/
+app/src/main/kotlin/app/fittopainel/
   McuTransport.kt       leitura de valores do MCU por código
   McuClient.kt          chamada Binder ao im_mcu_service
   McuVoltageSource.kt   leitura da tensão (código 32)

@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace 'app.fittovoltage'
+    namespace 'app.fittopainel'
     compileSdk 30
 
     defaultConfig {
-        applicationId 'app.fittovoltage'
+        applicationId 'app.fittopainel'
         minSdk 26
         // targetSdk 28 mantém acessível a API oculta ServiceManager.getService (lista "unsupported"),
         // usada para falar com o serviço im_mcu_service da multimídia (Android 11).
