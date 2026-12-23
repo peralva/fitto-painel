@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -23,6 +24,14 @@ class MainActivity : Activity() {
         button.text = text
         button.setOnClickListener { onClick() }
         return button
+    }
+
+    private fun badgeToggle(id: BadgeId): CheckBox {
+        val box = CheckBox(this)
+        box.text = "Selo: ${id.title}"
+        box.isChecked = prefs.isEnabled(id)
+        box.setOnCheckedChangeListener { _, checked -> prefs.setEnabled(id, checked) }
+        return box
     }
 
     private fun requestOverlayPermission() {
@@ -82,10 +91,14 @@ class MainActivity : Activity() {
         val hint = TextView(this)
         hint.textSize = 16f
         hint.setPadding(0, 16, 0, 16)
-        hint.text = "Selos: tensão e velocidade ficam sempre na tela; ACC aparece com o carro ligado " +
-            "e RÉ com a ré engatada. Em cada selo, toque para ajustar o tamanho (toque de novo para " +
+        hint.text = "Selos: tensão e velocidade ficam na tela; ACC aparece com o carro ligado " +
+            "e RÉ com a ré engatada. Desmarque abaixo os que não quiser ver. Em cada selo, toque para ajustar o tamanho (toque de novo para " +
             "fechar), segure por 1 segundo para abrir esta tela e arraste para mover."
         root.addView(hint)
+
+        for (id in BadgeId.values()) {
+            root.addView(badgeToggle(id))
+        }
 
         root.addView(button("Conceder permissão de sobreposição") { requestOverlayPermission() })
         root.addView(button("Mostrar tensão na tela") { startOverlay() })

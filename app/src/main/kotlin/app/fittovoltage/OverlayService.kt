@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.IBinder
@@ -24,6 +25,9 @@ class OverlayService : Service() {
     private lateinit var accBadge: Badge
     private lateinit var reverseBadge: Badge
     private lateinit var gps: GpsTracker
+    private lateinit var prefs: Prefs
+    private var vehicleState = VehicleState(accOn = null, reverseOn = null)
+    private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> updateVisibility() }
     private var voltagePoller: VoltagePoller? = null
     private var statePoller: Poller<VehicleState>? = null
     private var lastShown: Reading? = null
@@ -56,9 +60,21 @@ class OverlayService : Service() {
         voltageBadge.setContent(reading.label(), colorFor(reading.level()))
     }
 
+    private fun applyVisibility(badge: Badge, id: BadgeId) {
+        badge.setVisible(BadgeVisibility.isVisible(id, prefs.isEnabled(id), vehicleState))
+    }
+
+    /** Mostra ou esconde cada selo conforme a opção ativada e o estado do carro. */
+    private fun updateVisibility() {
+        applyVisibility(voltageBadge, BadgeId.VOLTAGE)
+        applyVisibility(speedBadge, BadgeId.SPEED)
+        applyVisibility(accBadge, BadgeId.ACC)
+        applyVisibility(reverseBadge, BadgeId.REVERSE)
+    }
+
     private fun showState(state: VehicleState) {
-        accBadge.setVisible(state.showAcc)
-        reverseBadge.setVisible(state.showReverse)
+        vehicleState = state
+        updateVisibility()
     }
 
     private fun showGps(status: GpsStatus, metersPerSecond: Float?) {
@@ -84,7 +100,7 @@ class OverlayService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        val prefs = Prefs(this)
+        prefs = Prefs(this)
         if (!Settings.canDrawOverlays(this)) {
             stopSelf()
             return
@@ -101,11 +117,10 @@ class OverlayService : Service() {
         reverseBadge = createBadge(windowManager, BadgeId.REVERSE, prefs)
         reverseBadge.setContent("RÉ", REVERSE_COLOR)
 
-        voltageBadge.setVisible(true)
-        speedBadge.setVisible(true)
-
         gps = GpsTracker(this) { status, speed -> showGps(status, speed) }
         created = true
+        updateVisibility()
+        prefs.registerOnChange(prefsListener)
         ensureGps()
 
         val newVoltagePoller = VoltagePoller(McuVoltageSource()) { showReading(it) }
@@ -129,6 +144,7 @@ class OverlayService : Service() {
         voltagePoller?.stop()
         statePoller?.stop()
         if (created) {
+            prefs.unregisterOnChange(prefsListener)
             if (gpsStarted) {
                 gps.stop()
             }

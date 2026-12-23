@@ -1,6 +1,7 @@
 package app.fittovoltage
 
 import android.content.Context
+import android.content.SharedPreferences
 
 /** Preferências simples: início automático e, para cada selo, posição e tamanho. */
 class Prefs(context: Context) {
@@ -10,6 +11,21 @@ class Prefs(context: Context) {
     var autostart: Boolean
         get() = prefs.getBoolean(KEY_AUTOSTART, false)
         set(value) = prefs.edit().putBoolean(KEY_AUTOSTART, value).apply()
+
+    /** Selos começam ativados, inclusive para quem atualiza de uma versão anterior. */
+    fun isEnabled(badge: BadgeId): Boolean = prefs.getBoolean(PrefKeys.enabled(badge), true)
+
+    fun setEnabled(badge: BadgeId, value: Boolean) {
+        prefs.edit().putBoolean(PrefKeys.enabled(badge), value).apply()
+    }
+
+    fun registerOnChange(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    fun unregisterOnChange(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
+    }
 
     fun textSizeSp(badge: BadgeId): Int =
         TextSizeScale.clamp(prefs.getInt(PrefKeys.textSize(badge), TextSizeScale.DEFAULT_SP))

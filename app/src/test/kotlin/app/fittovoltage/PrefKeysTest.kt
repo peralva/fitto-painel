@@ -20,9 +20,15 @@ class PrefKeysTest {
     }
 
     @Test
+    fun enabledKeyIsPerBadge() {
+        assertEquals("enabled", PrefKeys.enabled(BadgeId.VOLTAGE))
+        assertEquals("speed_enabled", PrefKeys.enabled(BadgeId.SPEED))
+    }
+
+    @Test
     fun noKeyIsSharedBetweenBadges() {
         val keys = BadgeId.values().flatMap {
-            listOf(PrefKeys.textSize(it), PrefKeys.x(it), PrefKeys.y(it))
+            listOf(PrefKeys.textSize(it), PrefKeys.x(it), PrefKeys.y(it), PrefKeys.enabled(it))
         }
         assertEquals(keys.size, keys.toSet().size)
     }

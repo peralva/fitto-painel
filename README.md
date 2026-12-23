@@ -28,6 +28,7 @@ A multimídia mede a tensão da própria alimentação (o MCU usa esse valor par
   | RÉ         | só com a ré engatada (sinal de ré do MCU)            |
 
   A velocidade vem do GPS do Android, e o app pede a permissão de localização ao tocar em **Mostrar tensão na tela**. ACC e ré vêm do MCU e só funcionam se o fio correspondente estiver ligado no carro; sem leitura, esses dois selos ficam escondidos.
+- Na tela de configurações há uma caixa para ativar ou desativar cada selo. A mudança vale na hora, sem reiniciar o selo, e fica salva. Um selo desativado não aparece mesmo quando a condição dele é atendida.
 - **Tocar** em um selo abre as opções de tamanho, com os botões `-` e `+`. Tocar no selo de novo as fecha, e elas também saem sozinhas após 8 s sem uso. O tamanho vai de 12 a 72 sp e fica salvo por selo.
 - **Segurar** um selo por 1 segundo abre a tela de configurações do app.
 - **Arrastar** move o selo. A posição fica salva por selo.
@@ -105,6 +106,7 @@ Os testes unitários (JUnit 4, sem dispositivo) cobrem a lógica pura:
 - `DiagnosticsFormatterTest`: texto da tela de diagnóstico.
 - `GpsSpeedFormatterTest`: conversão e descrição da velocidade do GPS.
 - `VehicleStateTest`: quando os selos de ACC e ré aparecem e a leitura dos dois sinais.
+- `BadgeVisibilityTest`: quando cada selo aparece, combinando a opção ativada e o estado do carro.
 - `PrefKeysTest`: chaves das preferências por selo, com as chaves antigas preservadas na tensão.
 
 ```sh
@@ -135,6 +137,7 @@ app/src/main/kotlin/app/fittovoltage/
   OverlayService.kt     liga os selos e as fontes de dados
   Badge.kt              um selo flutuante: janela, gestos, zoom e arrastar
   BadgeId.kt            os quatro selos e a posição inicial de cada um
+  BadgeVisibility.kt    decide quando cada selo aparece
   PrefKeys.kt           chaves das preferências por selo
   VehicleState.kt       ACC e ré, e quando seus selos aparecem
   VehicleStateReader.kt lê ACC e ré do MCU
