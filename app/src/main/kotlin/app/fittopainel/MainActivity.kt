@@ -10,6 +10,7 @@ import android.provider.Settings
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
 /** Tela de configurações: concede a permissão, escolhe os selos e mostra a leitura bruta para diagnóstico. */
@@ -18,6 +19,7 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var poller: VoltagePoller
     private lateinit var prefs: Prefs
+    private lateinit var updatePanel: UpdatePanel
     private var askedForLocation = false
     private var askedForOverlay = false
 
@@ -94,6 +96,9 @@ class MainActivity : Activity() {
         status.textSize = 20f
         root.addView(status)
 
+        updatePanel = UpdatePanel(this)
+        root.addView(updatePanel)
+
         val hint = TextView(this)
         hint.textSize = 16f
         hint.setPadding(0, 16, 0, 16)
@@ -110,7 +115,9 @@ class MainActivity : Activity() {
 
         root.addView(button("Diagnóstico do MCU") { startActivity(Intent(this, DiagnosticsActivity::class.java)) })
 
-        setContentView(root)
+        val scroll = ScrollView(this)
+        scroll.addView(root)
+        setContentView(scroll)
         poller = VoltagePoller(McuVoltageSource()) { showReading(it) }
     }
 
@@ -118,6 +125,7 @@ class MainActivity : Activity() {
         super.onResume()
         poller.start()
         startOverlayIfAllowed()
+        updatePanel.checkIfNothingDownloaded()
     }
 
     override fun onPause() {

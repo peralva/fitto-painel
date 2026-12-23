@@ -13,6 +13,7 @@ import android.graphics.Color
 import android.os.IBinder
 import android.provider.Settings
 import android.view.WindowManager
+import android.widget.Toast
 
 /**
  * Serviço em primeiro plano que mantém os selos sempre visíveis sobre qualquer tela:
@@ -30,6 +31,7 @@ class OverlayService : Service() {
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> updateVisibility() }
     private var voltagePoller: VoltagePoller? = null
     private var statePoller: Poller<VehicleState>? = null
+    private var updateWatcher: UpdateWatcher? = null
     private var lastShown: Reading? = null
     private var gpsStarted = false
     private var created = false
@@ -47,6 +49,12 @@ class OverlayService : Service() {
 
     private fun openSettingsScreen() {
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /** Só avisa: o instalador não é aberto sozinho para não cobrir a tela de quem está dirigindo. */
+    private fun announceUpdate(release: Release) {
+        val text = "Painel Fitto: versão ${release.version} disponível. Segure um selo para atualizar."
+        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
     }
 
     private fun createBadge(windowManager: WindowManager, id: BadgeId, prefs: Prefs): Badge =
@@ -131,6 +139,10 @@ class OverlayService : Service() {
         val newStatePoller = Poller({ stateReader.read() }) { showState(it) }
         statePoller = newStatePoller
         newStatePoller.start()
+
+        val newUpdateWatcher = UpdateWatcher(this, AppVersion.of(this)) { announceUpdate(it) }
+        updateWatcher = newUpdateWatcher
+        newUpdateWatcher.start()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -143,6 +155,7 @@ class OverlayService : Service() {
     override fun onDestroy() {
         voltagePoller?.stop()
         statePoller?.stop()
+        updateWatcher?.stop()
         if (created) {
             prefs.unregisterOnChange(prefsListener)
             if (gpsStarted) {
