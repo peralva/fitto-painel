@@ -17,6 +17,7 @@ class PrefKeysTest {
         assertEquals("speed_text_size_sp", PrefKeys.textSize(BadgeId.SPEED))
         assertEquals("acc_x", PrefKeys.x(BadgeId.ACC))
         assertEquals("reverse_y", PrefKeys.y(BadgeId.REVERSE))
+        assertEquals("lights_enabled", PrefKeys.enabled(BadgeId.LIGHTS))
     }
 
     @Test

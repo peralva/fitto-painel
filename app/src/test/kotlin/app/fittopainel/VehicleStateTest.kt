@@ -14,6 +14,8 @@ class VehicleStateTest {
         private val reverse: Boolean = false,
         private val accFails: Boolean = false,
         private val reverseCrashes: Boolean = false,
+        private val lights: Boolean = false,
+        private val lightsFail: Boolean = false,
     ) : McuTransport {
         val askedFor = mutableListOf<Int>()
 
@@ -22,6 +24,7 @@ class VehicleStateTest {
             return when (code) {
                 McuSignal.ACC_ON.code -> if (accFails) throw IOException("sem ACC") else acc
                 McuSignal.REVERSE_ON.code -> if (reverseCrashes) throw IllegalStateException("ré") else reverse
+                McuSignal.LIGHT_ON.code -> if (lightsFail) throw IOException("sem luzes") else lights
                 else -> throw AssertionError("código inesperado: $code")
             }
         }
@@ -33,34 +36,41 @@ class VehicleStateTest {
 
     @Test
     fun accBadgeAppearsOnlyWithTheCarOn() {
-        assertTrue(VehicleState(accOn = true, reverseOn = false).showAcc)
-        assertFalse(VehicleState(accOn = false, reverseOn = false).showAcc)
+        assertTrue(VehicleState(accOn = true, reverseOn = false, lightsOn = false).showAcc)
+        assertFalse(VehicleState(accOn = false, reverseOn = false, lightsOn = false).showAcc)
     }
 
     @Test
     fun reverseBadgeAppearsOnlyWithReverseEngaged() {
-        assertTrue(VehicleState(accOn = true, reverseOn = true).showReverse)
-        assertFalse(VehicleState(accOn = true, reverseOn = false).showReverse)
+        assertTrue(VehicleState(accOn = true, reverseOn = true, lightsOn = false).showReverse)
+        assertFalse(VehicleState(accOn = true, reverseOn = false, lightsOn = false).showReverse)
     }
 
     @Test
-    fun unknownStateHidesBothBadges() {
-        val state = VehicleState(accOn = null, reverseOn = null)
+    fun lightsBadgeAppearsOnlyWithTheLightsOn() {
+        assertTrue(VehicleState(accOn = true, reverseOn = false, lightsOn = true).showLights)
+        assertFalse(VehicleState(accOn = true, reverseOn = false, lightsOn = false).showLights)
+    }
+
+    @Test
+    fun unknownStateHidesAllConditionalBadges() {
+        val state = VehicleState(accOn = null, reverseOn = null, lightsOn = null)
         assertFalse(state.showAcc)
         assertFalse(state.showReverse)
+        assertFalse(state.showLights)
     }
 
     @Test
-    fun readsAccAndReverse() {
-        val state = VehicleStateReader(FakeTransport(acc = true, reverse = true)).read()
-        assertEquals(VehicleState(accOn = true, reverseOn = true), state)
+    fun readsAccReverseAndLights() {
+        val state = VehicleStateReader(FakeTransport(acc = true, reverse = true, lights = true)).read()
+        assertEquals(VehicleState(accOn = true, reverseOn = true, lightsOn = true), state)
     }
 
     @Test
-    fun readsOnlyTheTwoFlagsItNeeds() {
+    fun readsOnlyTheThreeFlagsItNeeds() {
         val transport = FakeTransport()
         VehicleStateReader(transport).read()
-        assertEquals(listOf(McuSignal.ACC_ON.code, McuSignal.REVERSE_ON.code), transport.askedFor)
+        assertEquals(listOf(McuSignal.ACC_ON.code, McuSignal.REVERSE_ON.code, McuSignal.LIGHT_ON.code), transport.askedFor)
     }
 
     @Test
@@ -75,5 +85,13 @@ class VehicleStateTest {
         val state = VehicleStateReader(FakeTransport(acc = true, reverseCrashes = true)).read()
         assertEquals(true, state.accOn)
         assertNull(state.reverseOn)
+    }
+
+    @Test
+    fun failedLightsReadIsNullAndTheOthersStillWork() {
+        val state = VehicleStateReader(FakeTransport(acc = true, reverse = true, lightsFail = true)).read()
+        assertEquals(true, state.accOn)
+        assertEquals(true, state.reverseOn)
+        assertNull(state.lightsOn)
     }
 }

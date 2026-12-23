@@ -6,10 +6,10 @@ import org.junit.Test
 
 class BadgeVisibilityTest {
 
-    private val parked = VehicleState(accOn = false, reverseOn = false)
-    private val driving = VehicleState(accOn = true, reverseOn = false)
-    private val reversing = VehicleState(accOn = true, reverseOn = true)
-    private val unknown = VehicleState(accOn = null, reverseOn = null)
+    private val parked = VehicleState(accOn = false, reverseOn = false, lightsOn = false)
+    private val driving = VehicleState(accOn = true, reverseOn = false, lightsOn = false)
+    private val reversing = VehicleState(accOn = true, reverseOn = true, lightsOn = false)
+    private val unknown = VehicleState(accOn = null, reverseOn = null, lightsOn = null)
 
     @Test
     fun voltageAndSpeedShowRegardlessOfTheCarState() {
@@ -31,6 +31,15 @@ class BadgeVisibilityTest {
         assertTrue(BadgeVisibility.isVisible(BadgeId.REVERSE, true, reversing))
         assertFalse(BadgeVisibility.isVisible(BadgeId.REVERSE, true, driving))
         assertFalse(BadgeVisibility.isVisible(BadgeId.REVERSE, true, unknown))
+    }
+
+    @Test
+    fun lightsShowOnlyWithTheLightsOn() {
+        val lit = VehicleState(accOn = false, reverseOn = false, lightsOn = true)
+        assertTrue(BadgeVisibility.isVisible(BadgeId.LIGHTS, true, lit))
+        assertFalse(BadgeVisibility.isVisible(BadgeId.LIGHTS, false, lit))
+        assertFalse(BadgeVisibility.isVisible(BadgeId.LIGHTS, true, driving))
+        assertFalse(BadgeVisibility.isVisible(BadgeId.LIGHTS, true, unknown))
     }
 
     @Test
