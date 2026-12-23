@@ -5,14 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 
-/** Reabre o overlay quando a multimídia liga, se o usuário o deixou ativado. */
+/** Abre os selos quando a multimídia liga, se a permissão de sobreposição estiver concedida. */
 class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) {
             return
         }
-        if (Prefs(context).autostart && Settings.canDrawOverlays(context)) {
+        if (Settings.canDrawOverlays(context)) {
             OverlayService.start(context)
         }
     }

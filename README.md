@@ -27,19 +27,19 @@ A multimídia mede a tensão da própria alimentação (o MCU usa esse valor par
   | ACC        | só com o carro ligado (sinal de ignição do MCU)      |
   | RÉ         | só com a ré engatada (sinal de ré do MCU)            |
 
-  A velocidade vem do GPS do Android, e o app pede a permissão de localização ao tocar em **Mostrar tensão na tela**. ACC e ré vêm do MCU e só funcionam se o fio correspondente estiver ligado no carro; sem leitura, esses dois selos ficam escondidos.
+  A velocidade vem do GPS do Android, e o app pede a permissão de localização ao ser aberto. ACC e ré vêm do MCU e só funcionam se o fio correspondente estiver ligado no carro; sem leitura, esses dois selos ficam escondidos.
 - Na tela de configurações há uma caixa para ativar ou desativar cada selo. A mudança vale na hora, sem reiniciar o selo, e fica salva. Um selo desativado não aparece mesmo quando a condição dele é atendida.
 - **Tocar** em um selo abre as opções de tamanho, com os botões `-` e `+`. Tocar no selo de novo as fecha, e elas também saem sozinhas após 8 s sem uso. O tamanho vai de 12 a 72 sp e fica salvo por selo.
 - **Segurar** um selo por 1 segundo abre a tela de configurações do app.
 - **Arrastar** move o selo. A posição fica salva por selo.
-- Reabre sozinho quando a multimídia liga, se os selos estavam ativados.
+- Os selos aparecem sozinhos ao abrir o app e quando a multimídia liga, desde que a permissão de sobreposição esteja concedida. Não há botão para parar o serviço: para não ver nenhum selo, desmarque todos na tela de configurações.
 
 ## Instalação
 
 1. Baixe o APK na página de [releases](../../releases) e copie-o para um pendrive.
 2. No aparelho, abra o APK pelo gerenciador de arquivos (pode ser preciso permitir fontes desconhecidas).
 3. Abra **Tensão Fitto**, toque em **Conceder permissão de sobreposição** e ative a permissão para o app.
-4. Volte e toque em **Mostrar tensão na tela**.
+4. Volte ao app: os selos aparecem sozinhos. Conceda também a permissão de localização, usada pelo selo de velocidade.
 
 A tela principal também mostra o valor bruto recebido do MCU e a mensagem de erro, se houver, o que ajuda no diagnóstico.
 
@@ -144,9 +144,9 @@ app/src/main/kotlin/app/fittovoltage/
   DragTracker.kt        posição do selo ao arrastar
   PressTracker.kt       decide entre toque e segurar
   MainActivity.kt       permissão, liga/desliga e diagnóstico
-  BootReceiver.kt       reabre o selo ao ligar a multimídia
+  BootReceiver.kt       abre os selos ao ligar a multimídia
   VoltageParser.kt      unidade, formatação e níveis
   Reading.kt            resultado de uma leitura
   TextSizeScale.kt      regras do tamanho do texto
-  Prefs.kt              preferências (posição e tamanho por selo, início automático)
+  Prefs.kt              preferências por selo (ativado, posição e tamanho)
 ```

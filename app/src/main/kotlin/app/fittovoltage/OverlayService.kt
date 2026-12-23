@@ -176,9 +176,5 @@ class OverlayService : Service() {
         fun start(context: Context) {
             context.startForegroundService(Intent(context, OverlayService::class.java))
         }
-
-        fun stop(context: Context) {
-            context.stopService(Intent(context, OverlayService::class.java))
-        }
     }
 }

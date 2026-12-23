@@ -12,12 +12,13 @@ import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.TextView
 
-/** Tela de controle: concede a permissão, liga/desliga o overlay e mostra a leitura bruta para diagnóstico. */
+/** Tela de configurações: concede a permissão, escolhe os selos e mostra a leitura bruta para diagnóstico. */
 class MainActivity : Activity() {
 
     private lateinit var status: TextView
     private lateinit var poller: VoltagePoller
     private lateinit var prefs: Prefs
+    private var askedForLocation = false
 
     private fun button(text: String, onClick: () -> Unit): Button {
         val button = Button(this)
@@ -40,26 +41,24 @@ class MainActivity : Activity() {
         )
     }
 
-    private fun startOverlay() {
-        if (!Settings.canDrawOverlays(this)) {
-            requestOverlayPermission()
+    /** O selo de velocidade usa o GPS; sem a permissão ele mostra "-- km/h". Pede só uma vez por abertura. */
+    private fun requestLocationIfNeeded() {
+        if (askedForLocation) {
             return
         }
-        prefs.autostart = true
-        requestLocationIfNeeded()
-        OverlayService.start(this)
-    }
-
-    /** O selo de velocidade usa o GPS; sem a permissão ele mostra "-- km/h". */
-    private fun requestLocationIfNeeded() {
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            askedForLocation = true
             requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), REQUEST_LOCATION)
         }
     }
 
-    private fun stopOverlay() {
-        prefs.autostart = false
-        OverlayService.stop(this)
+    /** Com a permissão de sobreposição, os selos ficam ativos sempre que o app é aberto. */
+    private fun startOverlayIfAllowed() {
+        if (!Settings.canDrawOverlays(this)) {
+            return
+        }
+        OverlayService.start(this)
+        requestLocationIfNeeded()
     }
 
     private fun showReading(reading: Reading) {
@@ -91,9 +90,11 @@ class MainActivity : Activity() {
         val hint = TextView(this)
         hint.textSize = 16f
         hint.setPadding(0, 16, 0, 16)
-        hint.text = "Selos: tensão e velocidade ficam na tela; ACC aparece com o carro ligado " +
-            "e RÉ com a ré engatada. Desmarque abaixo os que não quiser ver. Em cada selo, toque para ajustar o tamanho (toque de novo para " +
-            "fechar), segure por 1 segundo para abrir esta tela e arraste para mover."
+        hint.text = "Os selos aparecem sozinhos quando a permissão de sobreposição está concedida. " +
+            "Tensão e velocidade ficam na tela; ACC aparece com o carro ligado e RÉ com a ré " +
+            "engatada. Desmarque abaixo os que não quiser ver. Em cada selo, toque para ajustar o " +
+            "tamanho (toque de novo para fechar), segure por 1 segundo para abrir esta tela e " +
+            "arraste para mover."
         root.addView(hint)
 
         for (id in BadgeId.values()) {
@@ -101,8 +102,6 @@ class MainActivity : Activity() {
         }
 
         root.addView(button("Conceder permissão de sobreposição") { requestOverlayPermission() })
-        root.addView(button("Mostrar tensão na tela") { startOverlay() })
-        root.addView(button("Ocultar tensão") { stopOverlay() })
         root.addView(button("Diagnóstico do MCU") { startActivity(Intent(this, DiagnosticsActivity::class.java)) })
 
         setContentView(root)
@@ -112,6 +111,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         poller.start()
+        startOverlayIfAllowed()
     }
 
     override fun onPause() {
