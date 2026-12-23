@@ -34,7 +34,8 @@ A multimídia mede a tensão da própria alimentação (o MCU usa esse valor par
 - **Tocar** em um selo abre as opções de tamanho, com os botões `-` e `+`. Tocar no selo de novo as fecha, e elas também saem sozinhas após 8 s sem uso. O tamanho vai de 12 a 72 sp e fica salvo por selo.
 - **Segurar** um selo por 1 segundo abre a tela de configurações do app.
 - **Arrastar** move o selo. A posição fica salva por selo.
-- Os selos aparecem sozinhos ao abrir o app e quando a multimídia liga, desde que a permissão de sobreposição esteja concedida. Não há botão para parar o serviço: para não ver nenhum selo, desmarque todos na tela de configurações.
+- O app se atualiza pelas releases do GitHub (veja [Atualização](#atualização)).
+- Os selos aparecem sozinhos ao abrir o app, após uma atualização e quando a multimídia liga, desde que a permissão de sobreposição esteja concedida. Não há botão para parar o serviço: para não ver nenhum selo, desmarque todos na tela de configurações.
 
 ## Instalação
 
@@ -44,6 +45,25 @@ A multimídia mede a tensão da própria alimentação (o MCU usa esse valor par
 4. Volte ao app: os selos aparecem sozinhos. Conceda também a permissão de localização, usada pelo selo de velocidade.
 
 A tela principal também mostra o valor bruto recebido do MCU e a mensagem de erro, se houver, o que ajuda no diagnóstico.
+
+## Atualização
+
+Com internet na multimídia, o app procura sozinho a release mais recente do GitHub:
+
+- **Com os selos ativos**, a procura acontece 30 s após o serviço iniciar e depois a cada 6 h (em caso de falha, tenta de novo com espera crescente, de 1 a 30 min). Havendo versão nova, aparece um aviso na tela. Nada é baixado nem instalado sem você abrir o app.
+- **Ao abrir a tela de configurações** (segurando um selo), a versão nova é baixada sozinha e o botão **Instalar** aparece.
+
+A instalação sempre pede confirmação na tela do Android: um app comum não pode instalar em silêncio. Na primeira vez é preciso permitir que o Painel Fitto instale apps; depois de permitir, volte ao app e toque em **Instalar** de novo.
+
+A atualização automática existe a partir da primeira versão que inclui este recurso; quem tem a 2.0.0 ou anterior precisa instalar essa versão manualmente.
+
+### Publicar uma versão
+
+O app só reconhece a atualização se a release:
+
+- tiver a tag igual ao `versionName` (com ou sem `v`), maior que a versão instalada, com o `versionCode` também aumentado;
+- não for rascunho nem pré-release e tiver o APK anexado;
+- tiver o APK assinado com a **mesma chave** das anteriores. O APK usa a chave de debug (`~/.android/debug.keystore`) da máquina que compila: guarde uma cópia dela. Com outra chave, o Android recusa a atualização e é preciso desinstalar o app.
 
 ## Diagnóstico do MCU
 
@@ -110,12 +130,17 @@ Os testes unitários (JUnit 4, sem dispositivo) cobrem a lógica pura:
 - `VehicleStateTest`: quando os selos de ACC e ré aparecem e a leitura dos dois sinais.
 - `BadgeVisibilityTest`: quando cada selo aparece, combinando a opção ativada e o estado do carro.
 - `PrefKeysTest`: chaves das preferências de cada selo, sem repetição entre eles.
+- `VersionTest`: comparação de versões.
+- `ReleaseParserTest`: leitura da resposta do GitHub sobre a release.
+- `UpdateScheduleTest`: intervalos entre as procuras por atualização.
+- `UpdateClientTest`: consulta e download, com verificação de tamanho e SHA-256.
+- `BootReceiverTest`: eventos que abrem os selos.
 
 ```sh
 ./gradlew testDebugUnitTest
 ```
 
-O acesso ao serviço do MCU, o overlay e os gestos dependem do aparelho e não têm teste automatizado.
+O acesso ao serviço do MCU, o overlay, os gestos e a instalação do APK dependem do aparelho e não têm teste automatizado.
 
 ## Estrutura
 
@@ -151,6 +176,16 @@ app/src/main/kotlin/app/fittopainel/
   Reading.kt            resultado de uma leitura
   TextSizeScale.kt      regras do tamanho do texto
   Prefs.kt              preferências por selo (ativado, posição e tamanho)
+  AppVersion.kt         versão instalada
+  Version.kt            comparação de versões
+  Release.kt            dados do APK de uma release
+  ReleaseParser.kt      interpreta a resposta do GitHub
+  UpdateClient.kt       consulta a release e baixa o APK
+  UpdateSchedule.kt     intervalos entre as procuras
+  UpdateWatcher.kt      procura periódica durante o serviço
+  UpdatePanel.kt        atualização na tela de configurações
+  ApkInstaller.kt       entrega o APK ao instalador do Android
+  InstallReceiver.kt    confirmação e falhas da instalação
 ```
 
 ## Licença
