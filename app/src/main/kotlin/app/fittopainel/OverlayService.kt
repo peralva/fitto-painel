@@ -17,7 +17,8 @@ import android.widget.Toast
 
 /**
  * Serviço em primeiro plano que mantém os selos sempre visíveis sobre qualquer tela:
- * tensão e velocidade (sempre), ACC (com o carro ligado) e ré (com a ré engatada).
+ * tensão e velocidade (sempre), ACC (com o carro ligado), ré (com a ré engatada) e luzes (com as
+ * luzes do carro ligadas).
  */
 class OverlayService : Service() {
 
@@ -25,9 +26,10 @@ class OverlayService : Service() {
     private lateinit var speedBadge: Badge
     private lateinit var accBadge: Badge
     private lateinit var reverseBadge: Badge
+    private lateinit var lightsBadge: Badge
     private lateinit var gps: GpsTracker
     private lateinit var prefs: Prefs
-    private var vehicleState = VehicleState(accOn = null, reverseOn = null)
+    private var vehicleState = VehicleState(accOn = null, reverseOn = null, lightsOn = null)
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> updateVisibility() }
     private var voltagePoller: VoltagePoller? = null
     private var statePoller: Poller<VehicleState>? = null
@@ -78,6 +80,7 @@ class OverlayService : Service() {
         applyVisibility(speedBadge, BadgeId.SPEED)
         applyVisibility(accBadge, BadgeId.ACC)
         applyVisibility(reverseBadge, BadgeId.REVERSE)
+        applyVisibility(lightsBadge, BadgeId.LIGHTS)
     }
 
     private fun showState(state: VehicleState) {
@@ -124,6 +127,8 @@ class OverlayService : Service() {
         accBadge.setContent("ACC", ACC_COLOR)
         reverseBadge = createBadge(windowManager, BadgeId.REVERSE, prefs)
         reverseBadge.setContent("RÉ", REVERSE_COLOR)
+        lightsBadge = createBadge(windowManager, BadgeId.LIGHTS, prefs)
+        lightsBadge.setIcon(R.drawable.ic_lights, LIGHTS_COLOR)
 
         gps = GpsTracker(this) { status, speed -> showGps(status, speed) }
         created = true
@@ -165,6 +170,7 @@ class OverlayService : Service() {
             speedBadge.destroy()
             accBadge.destroy()
             reverseBadge.destroy()
+            lightsBadge.destroy()
         }
         super.onDestroy()
     }
@@ -177,6 +183,7 @@ class OverlayService : Service() {
         private val SPEED_COLOR = Color.parseColor("#0D47A1")
         private val ACC_COLOR = Color.parseColor("#00695C")
         private val REVERSE_COLOR = Color.parseColor("#6A1B9A")
+        private val LIGHTS_COLOR = Color.parseColor("#121212")
         private val UNKNOWN_COLOR = Color.parseColor("#424242")
 
         private fun colorFor(level: VoltageLevel): Int = when (level) {

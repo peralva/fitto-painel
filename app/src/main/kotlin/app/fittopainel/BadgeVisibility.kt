@@ -1,6 +1,6 @@
 package app.fittopainel
 
-/** Decide se um selo deve aparecer: precisa estar ativado e, para ACC e ré, a condição do carro. */
+/** Decide se um selo deve aparecer: precisa estar ativado e, para ACC, ré e luzes, a condição do carro. */
 object BadgeVisibility {
 
     fun isVisible(badge: BadgeId, enabled: Boolean, state: VehicleState): Boolean {
@@ -12,6 +12,7 @@ object BadgeVisibility {
             BadgeId.SPEED -> true
             BadgeId.ACC -> state.showAcc
             BadgeId.REVERSE -> state.showReverse
+            BadgeId.LIGHTS -> state.showLights
         }
     }
 }

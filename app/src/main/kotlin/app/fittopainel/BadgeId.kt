@@ -11,4 +11,5 @@ enum class BadgeId(val keyPrefix: String, val defaultY: Int, val title: String) 
     SPEED("speed_", 80, "Velocidade"),
     ACC("acc_", 152, "ACC (com o carro ligado)"),
     REVERSE("reverse_", 224, "Ré (com a ré engatada)"),
+    LIGHTS("lights_", 296, "Luzes (com as luzes ligadas)"),
 }

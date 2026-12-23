@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lanternas acesas, no mesmo desenho e cor da luz do painel do carro. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="116dp"
+    android:height="62dp"
+    android:viewportWidth="116"
+    android:viewportHeight="62">
+    <path
+        android:pathData="M29,13 L29,49 C43,49 51,40 51,31 C51,22 43,13 29,13 Z M87,13 L87,49 C73,49 65,40 65,31 C65,22 73,13 87,13 Z"
+        android:strokeColor="#3DF000"
+        android:strokeWidth="6"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M6,6 L22,13 M3,31 L20,31 M6,56 L22,49 M110,6 L94,13 M113,31 L96,31 M110,56 L94,49"
+        android:strokeColor="#3DF000"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+</vector>

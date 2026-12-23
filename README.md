@@ -1,8 +1,8 @@
 # Fitto Painel
 
-App Android que mostra dados do carro em **selos flutuantes** sobre qualquer tela da multimídia **Fitto Nagoya NAG-09264**: tensão da bateria, velocidade, ACC (ignição) e ré.
+App Android que mostra dados do carro em **selos flutuantes** sobre qualquer tela da multimídia **Fitto Nagoya NAG-09264**: tensão da bateria, velocidade, ACC (ignição), ré e luzes do carro.
 
-A multimídia mede a tensão da própria alimentação (o MCU usa esse valor para desligar em tensão baixa ou alta) e recebe sinais do carro, como ACC e ré, mas a barra de status da Fitto não exibe nada disso. Este app lê esses valores e os mostra, sem root, sem ADB e sem adaptador OBD2. Inclui também uma tela de diagnóstico que mostra o que o MCU informa.
+A multimídia mede a tensão da própria alimentação (o MCU usa esse valor para desligar em tensão baixa ou alta) e recebe sinais do carro, como ACC, ré e luzes, mas a barra de status da Fitto não exibe nada disso. Este app lê esses valores e os mostra, sem root, sem ADB e sem adaptador OBD2. Inclui também uma tela de diagnóstico que mostra o que o MCU informa.
 
 > Antes se chamava Fitto Voltage Overlay. O identificador do app mudou de `app.fittovoltage` para `app.fittopainel`, então o Android o trata como outro app: desinstale o antigo (**Tensão Fitto**) ao instalar este, senão os dois desenham selos ao mesmo tempo.
 
@@ -20,7 +20,7 @@ A multimídia mede a tensão da própria alimentação (o MCU usa esse valor par
   | Vermelho | acima de 15 V    |
   | Cinza    | sem leitura      |
 
-- Há quatro selos, cada um com tamanho e posição próprios:
+- Há cinco selos, cada um com tamanho e posição próprios:
 
   | Selo       | Quando aparece                                       |
   | ---------- | ---------------------------------------------------- |
@@ -28,8 +28,9 @@ A multimídia mede a tensão da própria alimentação (o MCU usa esse valor par
   | Velocidade | sempre; mostra `-- km/h` sem GPS ou sem permissão    |
   | ACC        | só com o carro ligado (sinal de ignição do MCU)      |
   | RÉ         | só com a ré engatada (sinal de ré do MCU)            |
+  | Luzes      | só com as luzes ligadas (sinal de luzes do MCU); mostra o ícone verde das lanternas |
 
-  A velocidade vem do GPS do Android, e o app pede a permissão de localização ao ser aberto. ACC e ré vêm do MCU e só funcionam se o fio correspondente estiver ligado no carro; sem leitura, esses dois selos ficam escondidos.
+  A velocidade vem do GPS do Android, e o app pede a permissão de localização ao ser aberto. ACC, ré e luzes vêm do MCU e só funcionam se o fio correspondente estiver ligado no carro; sem leitura, esses três selos ficam escondidos.
 - Na tela de configurações há uma caixa para ativar ou desativar cada selo. A mudança vale na hora, sem reiniciar o selo, e fica salva. Um selo desativado não aparece mesmo quando a condição dele é atendida.
 - **Tocar** em um selo abre as opções de tamanho, com os botões `-` e `+`. Tocar no selo de novo as fecha, e elas também saem sozinhas após 8 s sem uso. O tamanho vai de 12 a 72 sp e fica salvo por selo.
 - **Segurar** um selo por 1 segundo abre a tela de configurações do app.
@@ -127,7 +128,7 @@ Os testes unitários (JUnit 4, sem dispositivo) cobrem a lógica pura:
 - `DiagnosticsReaderTest`: leitura de todos os sinais, com falha isolada em cada um.
 - `DiagnosticsFormatterTest`: texto da tela de diagnóstico.
 - `GpsSpeedFormatterTest`: conversão e descrição da velocidade do GPS.
-- `VehicleStateTest`: quando os selos de ACC e ré aparecem e a leitura dos dois sinais.
+- `VehicleStateTest`: quando os selos de ACC, ré e luzes aparecem e a leitura dos três sinais.
 - `BadgeVisibilityTest`: quando cada selo aparece, combinando a opção ativada e o estado do carro.
 - `PrefKeysTest`: chaves das preferências de cada selo, sem repetição entre eles.
 - `VersionTest`: comparação de versões.
@@ -164,11 +165,11 @@ app/src/main/kotlin/app/fittopainel/
   VoltagePoller.kt      Poller da tensão
   OverlayService.kt     liga os selos e as fontes de dados
   Badge.kt              um selo flutuante: janela, gestos, zoom e arrastar
-  BadgeId.kt            os quatro selos e a posição inicial de cada um
+  BadgeId.kt            os cinco selos e a posição inicial de cada um
   BadgeVisibility.kt    decide quando cada selo aparece
   PrefKeys.kt           chaves das preferências por selo
-  VehicleState.kt       ACC e ré, e quando seus selos aparecem
-  VehicleStateReader.kt lê ACC e ré do MCU
+  VehicleState.kt       ACC, ré e luzes, e quando seus selos aparecem
+  VehicleStateReader.kt lê ACC, ré e luzes do MCU
   DragTracker.kt        posição do selo ao arrastar
   PressTracker.kt       decide entre toque e segurar
   MainActivity.kt       configurações: caixas dos selos, permissões e acesso ao diagnóstico

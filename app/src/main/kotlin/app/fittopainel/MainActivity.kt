@@ -103,8 +103,8 @@ class MainActivity : Activity() {
         hint.textSize = 16f
         hint.setPadding(0, 16, 0, 16)
         hint.text = "O app pede a permissão de sobreposição ao abrir; com ela, os selos aparecem sozinhos. " +
-            "Tensão e velocidade ficam na tela; ACC aparece com o carro ligado e RÉ com a ré " +
-            "engatada. Desmarque abaixo os que não quiser ver. Em cada selo, toque para ajustar o " +
+            "Tensão e velocidade ficam na tela; ACC aparece com o carro ligado, RÉ com a ré " +
+            "engatada e o ícone das luzes com as luzes ligadas. Desmarque abaixo os que não quiser ver. Em cada selo, toque para ajustar o " +
             "tamanho (toque de novo para fechar), segure por 1 segundo para abrir esta tela e " +
             "arraste para mover."
         root.addView(hint)

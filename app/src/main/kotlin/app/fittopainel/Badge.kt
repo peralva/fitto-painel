@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
@@ -58,6 +59,7 @@ class Badge(
     private var attached = false
     private var shownText: String? = null
     private var shownColor: Int? = null
+    private var icon: Drawable? = null
 
     private fun dp(value: Int): Int =
         TypedValue.applyDimension(
@@ -83,11 +85,24 @@ class Badge(
         return button
     }
 
+    /** Ajusta a altura do ícone ao tamanho do texto, mantendo a proporção. */
+    private fun applyIconSize(drawable: Drawable) {
+        val height = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_SP,
+            textSizeSp.toFloat(),
+            context.resources.displayMetrics,
+        ).roundToInt()
+        val width = height * drawable.intrinsicWidth / drawable.intrinsicHeight
+        drawable.setBounds(0, 0, width, height)
+        valueView.setCompoundDrawables(drawable, null, null, null)
+    }
+
     private fun applySize() {
         val size = textSizeSp.toFloat()
         minusView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         valueView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         plusView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+        icon?.let { applyIconSize(it) }
     }
 
     private fun refreshLayout() {
@@ -204,6 +219,14 @@ class Badge(
         shownColor = color
         valueView.text = text
         background.setColor(color)
+    }
+
+    /** Mostra um ícone no lugar do texto, sobre a cor de fundo dada. */
+    fun setIcon(iconRes: Int, color: Int) {
+        val drawable = requireNotNull(context.getDrawable(iconRes))
+        icon = drawable
+        background.setColor(color)
+        applyIconSize(drawable)
     }
 
     /** Mostra ou esconde o selo; ao mostrar, usa a posição salva. */

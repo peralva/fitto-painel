@@ -2,7 +2,7 @@ package app.fittopainel
 
 import java.io.IOException
 
-/** Lê ACC e ré do MCU; a falha de uma leitura não afeta a outra. */
+/** Lê ACC, ré e luzes do MCU; a falha de uma leitura não afeta as outras. */
 class VehicleStateReader(private val transport: McuTransport) {
 
     private fun readFlag(signal: McuSignal): Boolean? {
@@ -16,5 +16,9 @@ class VehicleStateReader(private val transport: McuTransport) {
     }
 
     fun read(): VehicleState =
-        VehicleState(readFlag(McuSignal.ACC_ON), readFlag(McuSignal.REVERSE_ON))
+        VehicleState(
+            accOn = readFlag(McuSignal.ACC_ON),
+            reverseOn = readFlag(McuSignal.REVERSE_ON),
+            lightsOn = readFlag(McuSignal.LIGHT_ON),
+        )
 }
