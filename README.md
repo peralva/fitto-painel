@@ -38,7 +38,8 @@ O botão **Diagnóstico do MCU**, na tela principal, mostra ao vivo (a cada segu
 
 - ACC (ignição), marcha à ré, freio, luzes do carro, luz de fundo da tela, entrada AUX e perda de energia;
 - tensão da bateria, modo e fonte de energia, motivo e origem da partida, modo de mídia e estado do volante;
-- versão e tipo do MCU.
+- versão e tipo do MCU;
+- velocidade do **GPS** do Android (não vem do MCU). O app pede a permissão de localização ao abrir a tela. O GPS parado oscila, então velocidades abaixo de 2 km/h aparecem como 0.
 
 Todas são chamadas de leitura sem argumentos de `IMcuManager` (códigos 25 a 39 e 50); nada é enviado ao MCU. Ré, freio e luzes só mudam se o fio correspondente estiver ligado no chicote do carro. Os valores de modo e fonte de energia, motivo da partida, modo de mídia e estado do volante aparecem em bruto, porque a firmware não documenta o significado de cada número. Só a origem da partida tem os nomes conhecidos.
 
@@ -92,6 +93,7 @@ Os testes unitários (JUnit 4, sem dispositivo) cobrem a lógica pura:
 - `McuSignalTest`: códigos dos sinais do MCU e descrição dos valores.
 - `DiagnosticsReaderTest`: leitura de todos os sinais, com falha isolada em cada um.
 - `DiagnosticsFormatterTest`: texto da tela de diagnóstico.
+- `GpsSpeedFormatterTest`: conversão e descrição da velocidade do GPS.
 
 ```sh
 ./gradlew testDebugUnitTest
@@ -113,6 +115,9 @@ app/src/main/kotlin/app/fittovoltage/
   DiagnosticsFormatter.kt  texto da tela de diagnóstico
   DiagnosticsActivity.kt   tela de diagnóstico do MCU
   SignalReading.kt      resultado da leitura de um sinal
+  GpsTracker.kt         velocidade do GPS
+  GpsStatus.kt          situação da leitura do GPS
+  GpsSpeedFormatter.kt  conversão e texto da velocidade
   Poller.kt             leitura periódica em thread de fundo
   VoltagePoller.kt      Poller da tensão
   OverlayService.kt     selo flutuante e gestos
