@@ -50,7 +50,7 @@ A tela principal também mostra o valor bruto recebido do MCU e a mensagem de er
 
 Com internet na multimídia, o app procura sozinho a release mais recente do GitHub:
 
-- **Com os selos ativos**, a procura acontece 30 s após o serviço iniciar e depois a cada 6 h (em caso de falha, tenta de novo com espera crescente, de 1 a 30 min). Havendo versão nova, aparece um aviso na tela. Nada é baixado nem instalado sem você abrir o app.
+- **Com os selos ativos**, a procura acontece assim que há internet (na hora, se já houver), de novo quando a conexão volta e a cada 6 h (em caso de falha, tenta de novo com espera crescente, de 1 a 30 min). Havendo versão nova, aparece um aviso na tela. Nada é baixado nem instalado sem você abrir o app.
 - **Ao abrir a tela de configurações** (segurando um selo), a versão nova é baixada sozinha e o botão **Instalar** aparece.
 
 A instalação sempre pede confirmação na tela do Android: um app comum não pode instalar em silêncio. Na primeira vez é preciso permitir que o Painel Fitto instale apps; depois de permitir, volte ao app e toque em **Instalar** de novo.
@@ -133,6 +133,7 @@ Os testes unitários (JUnit 4, sem dispositivo) cobrem a lógica pura:
 - `VersionTest`: comparação de versões.
 - `ReleaseParserTest`: leitura da resposta do GitHub sobre a release.
 - `UpdateScheduleTest`: intervalos entre as procuras por atualização.
+- `InternetStateTest`: detecção do momento em que a internet fica disponível.
 - `UpdateClientTest`: consulta e download, com verificação de tamanho e SHA-256.
 - `BootReceiverTest`: eventos que abrem os selos.
 
@@ -182,7 +183,8 @@ app/src/main/kotlin/app/fittopainel/
   ReleaseParser.kt      interpreta a resposta do GitHub
   UpdateClient.kt       consulta a release e baixa o APK
   UpdateSchedule.kt     intervalos entre as procuras
-  UpdateWatcher.kt      procura periódica durante o serviço
+  UpdateWatcher.kt      procura durante o serviço
+  InternetState.kt      detecta quando a internet fica disponível
   UpdatePanel.kt        atualização na tela de configurações
   ApkInstaller.kt       entrega o APK ao instalador do Android
   InstallReceiver.kt    confirmação e falhas da instalação

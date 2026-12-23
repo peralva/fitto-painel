@@ -3,8 +3,8 @@ package app.fittopainel
 /** Quando o serviço volta a procurar atualização. */
 object UpdateSchedule {
 
-    /** Espera após o serviço iniciar, para a rede da multimídia ter tempo de conectar. */
-    const val FIRST_DELAY_MS = 30_000L
+    /** Primeira procura caso o aviso de internet disponível não chegue. */
+    const val FALLBACK_DELAY_MS = 60_000L
     const val SUCCESS_DELAY_MS = 6 * 60 * 60_000L
     private const val RETRY_DELAY_MS = 60_000L
     private const val MAX_RETRY_DELAY_MS = 30 * 60_000L

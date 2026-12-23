@@ -140,7 +140,7 @@ class OverlayService : Service() {
         statePoller = newStatePoller
         newStatePoller.start()
 
-        val newUpdateWatcher = UpdateWatcher(AppVersion.of(this)) { announceUpdate(it) }
+        val newUpdateWatcher = UpdateWatcher(this, AppVersion.of(this)) { announceUpdate(it) }
         updateWatcher = newUpdateWatcher
         newUpdateWatcher.start()
     }
