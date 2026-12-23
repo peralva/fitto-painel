@@ -60,6 +60,29 @@ class GpsSpeedFormatterTest {
     }
 
     @Test
+    fun badgeShowsOnlyTheSpeed() {
+        assertEquals("54 km/h", GpsSpeedFormatter.badgeText(GpsStatus.OK, 15f))
+    }
+
+    @Test
+    fun badgeShowsZeroWhenStopped() {
+        assertEquals("0 km/h", GpsSpeedFormatter.badgeText(GpsStatus.OK, 0.2f))
+    }
+
+    @Test
+    fun badgeShowsPlaceholderWithoutSpeed() {
+        assertEquals("-- km/h", GpsSpeedFormatter.badgeText(GpsStatus.OK, null))
+        assertEquals("-- km/h", GpsSpeedFormatter.badgeText(GpsStatus.WAITING_FIX, null))
+        assertEquals("-- km/h", GpsSpeedFormatter.badgeText(GpsStatus.NO_PERMISSION, null))
+        assertEquals("-- km/h", GpsSpeedFormatter.badgeText(GpsStatus.GPS_OFF, null))
+    }
+
+    @Test
+    fun badgeIgnoresSpeedWhenStatusIsNotOk() {
+        assertEquals("-- km/h", GpsSpeedFormatter.badgeText(GpsStatus.GPS_OFF, 20f))
+    }
+
+    @Test
     fun speedIsIgnoredWhenStatusIsNotOk() {
         assertEquals(
             "Velocidade (GPS): GPS desligado",

@@ -1,7 +1,9 @@
 package app.fittovoltage
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -35,7 +37,15 @@ class MainActivity : Activity() {
             return
         }
         prefs.autostart = true
+        requestLocationIfNeeded()
         OverlayService.start(this)
+    }
+
+    /** O selo de velocidade usa o GPS; sem a permissão ele mostra "-- km/h". */
+    private fun requestLocationIfNeeded() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), REQUEST_LOCATION)
+        }
     }
 
     private fun stopOverlay() {
@@ -72,8 +82,9 @@ class MainActivity : Activity() {
         val hint = TextView(this)
         hint.textSize = 16f
         hint.setPadding(0, 16, 0, 16)
-        hint.text = "No indicador: toque para ajustar o tamanho (toque de novo para fechar), " +
-            "segure por 1 segundo para abrir esta tela e arraste para mover."
+        hint.text = "Selos: tensão e velocidade ficam sempre na tela; ACC aparece com o carro ligado " +
+            "e RÉ com a ré engatada. Em cada selo, toque para ajustar o tamanho (toque de novo para " +
+            "fechar), segure por 1 segundo para abrir esta tela e arraste para mover."
         root.addView(hint)
 
         root.addView(button("Conceder permissão de sobreposição") { requestOverlayPermission() })
@@ -93,5 +104,18 @@ class MainActivity : Activity() {
     override fun onPause() {
         poller.stop()
         super.onPause()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+        if (requestCode == REQUEST_LOCATION && granted) {
+            // O serviço já está rodando: o novo start faz o selo de velocidade ligar o GPS.
+            OverlayService.start(this)
+        }
+    }
+
+    private companion object {
+        const val REQUEST_LOCATION = 1
     }
 }

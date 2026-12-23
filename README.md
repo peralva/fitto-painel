@@ -18,10 +18,20 @@ A multimídia mede a tensão da própria alimentação (o MCU usa esse valor par
   | Vermelho | acima de 15 V    |
   | Cinza    | sem leitura      |
 
-- **Tocar** no selo abre as opções de tamanho, com os botões `-` e `+`. Tocar no selo de novo as fecha, e elas também saem sozinhas após 8 s sem uso. O tamanho vai de 12 a 72 sp e fica salvo.
-- **Segurar** o selo por 1 segundo abre a tela de configurações do app.
-- **Arrastar** move o selo. A posição fica salva.
-- Reabre sozinho quando a multimídia liga, se o selo estava ativado.
+- Há quatro selos, cada um com tamanho e posição próprios:
+
+  | Selo       | Quando aparece                                       |
+  | ---------- | ---------------------------------------------------- |
+  | Tensão     | sempre                                               |
+  | Velocidade | sempre; mostra `-- km/h` sem GPS ou sem permissão    |
+  | ACC        | só com o carro ligado (sinal de ignição do MCU)      |
+  | RÉ         | só com a ré engatada (sinal de ré do MCU)            |
+
+  A velocidade vem do GPS do Android, e o app pede a permissão de localização ao tocar em **Mostrar tensão na tela**. ACC e ré vêm do MCU e só funcionam se o fio correspondente estiver ligado no carro; sem leitura, esses dois selos ficam escondidos.
+- **Tocar** em um selo abre as opções de tamanho, com os botões `-` e `+`. Tocar no selo de novo as fecha, e elas também saem sozinhas após 8 s sem uso. O tamanho vai de 12 a 72 sp e fica salvo por selo.
+- **Segurar** um selo por 1 segundo abre a tela de configurações do app.
+- **Arrastar** move o selo. A posição fica salva por selo.
+- Reabre sozinho quando a multimídia liga, se os selos estavam ativados.
 
 ## Instalação
 
@@ -94,6 +104,8 @@ Os testes unitários (JUnit 4, sem dispositivo) cobrem a lógica pura:
 - `DiagnosticsReaderTest`: leitura de todos os sinais, com falha isolada em cada um.
 - `DiagnosticsFormatterTest`: texto da tela de diagnóstico.
 - `GpsSpeedFormatterTest`: conversão e descrição da velocidade do GPS.
+- `VehicleStateTest`: quando os selos de ACC e ré aparecem e a leitura dos dois sinais.
+- `PrefKeysTest`: chaves das preferências por selo, com as chaves antigas preservadas na tensão.
 
 ```sh
 ./gradlew testDebugUnitTest
@@ -120,7 +132,12 @@ app/src/main/kotlin/app/fittovoltage/
   GpsSpeedFormatter.kt  conversão e texto da velocidade
   Poller.kt             leitura periódica em thread de fundo
   VoltagePoller.kt      Poller da tensão
-  OverlayService.kt     selo flutuante e gestos
+  OverlayService.kt     liga os selos e as fontes de dados
+  Badge.kt              um selo flutuante: janela, gestos, zoom e arrastar
+  BadgeId.kt            os quatro selos e a posição inicial de cada um
+  PrefKeys.kt           chaves das preferências por selo
+  VehicleState.kt       ACC e ré, e quando seus selos aparecem
+  VehicleStateReader.kt lê ACC e ré do MCU
   DragTracker.kt        posição do selo ao arrastar
   PressTracker.kt       decide entre toque e segurar
   MainActivity.kt       permissão, liga/desliga e diagnóstico
@@ -128,5 +145,5 @@ app/src/main/kotlin/app/fittovoltage/
   VoltageParser.kt      unidade, formatação e níveis
   Reading.kt            resultado de uma leitura
   TextSizeScale.kt      regras do tamanho do texto
-  Prefs.kt              preferências (posição, tamanho, início automático)
+  Prefs.kt              preferências (posição e tamanho por selo, início automático)
 ```

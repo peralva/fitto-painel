@@ -18,6 +18,10 @@ object GpsSpeedFormatter {
         return String.format(Locale.ROOT, "%.0f km/h", shown)
     }
 
+    /** Texto curto para o selo: a velocidade, ou "-- km/h" enquanto não há leitura. */
+    fun badgeText(status: GpsStatus, metersPerSecond: Float?): String =
+        if (status == GpsStatus.OK && metersPerSecond != null) formatSpeed(metersPerSecond) else "-- km/h"
+
     fun describe(status: GpsStatus, metersPerSecond: Float?): String {
         val text = when (status) {
             GpsStatus.NO_PERMISSION -> "permissão de localização não concedida"

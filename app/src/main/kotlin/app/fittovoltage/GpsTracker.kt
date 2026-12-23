@@ -20,12 +20,18 @@ class GpsTracker(
 
     @SuppressLint("MissingPermission")
     fun start() {
-        if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+        if (LocationManager.GPS_PROVIDER !in locationManager.allProviders) {
             listener(GpsStatus.GPS_OFF, null)
             return
         }
-        listener(GpsStatus.WAITING_FIX, null)
-        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, UPDATE_MS, 0f, this)
+        val enabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+        listener(if (enabled) GpsStatus.WAITING_FIX else GpsStatus.GPS_OFF, null)
+        try {
+            // Registra mesmo com o GPS desligado: ao ligar, onProviderEnabled avisa.
+            locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, UPDATE_MS, 0f, this)
+        } catch (e: SecurityException) {
+            listener(GpsStatus.NO_PERMISSION, null)
+        }
     }
 
     fun stop() {
