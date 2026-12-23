@@ -38,7 +38,7 @@ A multimídia mede a tensão da própria alimentação (o MCU usa esse valor par
 
 1. Baixe o APK na página de [releases](../../releases) e copie-o para um pendrive.
 2. No aparelho, abra o APK pelo gerenciador de arquivos (pode ser preciso permitir fontes desconhecidas).
-3. Abra **Tensão Fitto**, toque em **Conceder permissão de sobreposição** e ative a permissão para o app.
+3. Abra **Tensão Fitto**. O app abre sozinho a tela do Android para a permissão de sobreposição; ative-a para o app. Se você sair sem ativar, feche e abra o app de novo para o pedido voltar.
 4. Volte ao app: os selos aparecem sozinhos. Conceda também a permissão de localização, usada pelo selo de velocidade.
 
 A tela principal também mostra o valor bruto recebido do MCU e a mensagem de erro, se houver, o que ajuda no diagnóstico.

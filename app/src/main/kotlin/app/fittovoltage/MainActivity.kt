@@ -19,6 +19,7 @@ class MainActivity : Activity() {
     private lateinit var poller: VoltagePoller
     private lateinit var prefs: Prefs
     private var askedForLocation = false
+    private var askedForOverlay = false
 
     private fun button(text: String, onClick: () -> Unit): Button {
         val button = Button(this)
@@ -35,7 +36,12 @@ class MainActivity : Activity() {
         return box
     }
 
-    private fun requestOverlayPermission() {
+    /** Abre a tela do Android para conceder a sobreposição; só uma vez por abertura, para não repetir em laço. */
+    private fun requestOverlayPermissionOnce() {
+        if (askedForOverlay) {
+            return
+        }
+        askedForOverlay = true
         startActivity(
             Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
         )
@@ -52,9 +58,10 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Com a permissão de sobreposição, os selos ficam ativos sempre que o app é aberto. */
+    /** Com a permissão de sobreposição, os selos ficam ativos sempre que o app é aberto; sem ela, ela é pedida. */
     private fun startOverlayIfAllowed() {
         if (!Settings.canDrawOverlays(this)) {
+            requestOverlayPermissionOnce()
             return
         }
         OverlayService.start(this)
@@ -65,7 +72,7 @@ class MainActivity : Activity() {
         val permission = if (Settings.canDrawOverlays(this)) {
             "Permissão de sobreposição: concedida"
         } else {
-            "Permissão de sobreposição: NÃO concedida"
+            "Permissão de sobreposição: NÃO concedida (feche e abra o app para pedir de novo)"
         }
         val detail = if (reading.ok) {
             "Tensão: ${reading.label()}\nValor bruto do MCU: ${reading.raw}"
@@ -90,7 +97,7 @@ class MainActivity : Activity() {
         val hint = TextView(this)
         hint.textSize = 16f
         hint.setPadding(0, 16, 0, 16)
-        hint.text = "Os selos aparecem sozinhos quando a permissão de sobreposição está concedida. " +
+        hint.text = "O app pede a permissão de sobreposição ao abrir; com ela, os selos aparecem sozinhos. " +
             "Tensão e velocidade ficam na tela; ACC aparece com o carro ligado e RÉ com a ré " +
             "engatada. Desmarque abaixo os que não quiser ver. Em cada selo, toque para ajustar o " +
             "tamanho (toque de novo para fechar), segure por 1 segundo para abrir esta tela e " +
@@ -101,7 +108,6 @@ class MainActivity : Activity() {
             root.addView(badgeToggle(id))
         }
 
-        root.addView(button("Conceder permissão de sobreposição") { requestOverlayPermission() })
         root.addView(button("Diagnóstico do MCU") { startActivity(Intent(this, DiagnosticsActivity::class.java)) })
 
         setContentView(root)
