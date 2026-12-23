@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "fitto-voltage-overlay"
+rootProject.name = "fitto-painel"
 include ':app'

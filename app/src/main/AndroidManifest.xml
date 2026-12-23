@@ -9,7 +9,7 @@
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="Tensão Fitto"
+        android:label="Painel Fitto"
         android:theme="@android:style/Theme.DeviceDefault">
 
         <activity
