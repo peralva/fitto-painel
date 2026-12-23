@@ -79,6 +79,7 @@ class MainActivity : Activity() {
         root.addView(button("Conceder permissão de sobreposição") { requestOverlayPermission() })
         root.addView(button("Mostrar tensão na tela") { startOverlay() })
         root.addView(button("Ocultar tensão") { stopOverlay() })
+        root.addView(button("Diagnóstico do MCU") { startActivity(Intent(this, DiagnosticsActivity::class.java)) })
 
         setContentView(root)
         poller = VoltagePoller(McuVoltageSource()) { showReading(it) }

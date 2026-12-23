@@ -32,6 +32,16 @@ A multimídia mede a tensão da própria alimentação (o MCU usa esse valor par
 
 A tela principal também mostra o valor bruto recebido do MCU e a mensagem de erro, se houver, o que ajuda no diagnóstico.
 
+## Diagnóstico do MCU
+
+O botão **Diagnóstico do MCU**, na tela principal, mostra ao vivo (a cada segundo) o que o MCU informa. É útil para descobrir quais sinais o seu carro realmente envia:
+
+- ACC (ignição), marcha à ré, freio, luzes do carro, luz de fundo da tela, entrada AUX e perda de energia;
+- tensão da bateria, modo e fonte de energia, motivo e origem da partida, modo de mídia e estado do volante;
+- versão e tipo do MCU.
+
+Todas são chamadas de leitura sem argumentos de `IMcuManager` (códigos 25 a 39 e 50); nada é enviado ao MCU. Ré, freio e luzes só mudam se o fio correspondente estiver ligado no chicote do carro. Os valores de modo e fonte de energia, motivo da partida, modo de mídia e estado do volante aparecem em bruto, porque a firmware não documenta o significado de cada número. Só a origem da partida tem os nomes conhecidos.
+
 ## Como funciona
 
 A firmware da Fitto (plataforma IMT, RK3326, sistema real Android 11) tem um serviço próprio do MCU, `im_mcu_service`, com a interface `android.mcu.IMcuManager`. O método `getPowerVoltage()` devolve a tensão de alimentação medida pelo MCU.
@@ -79,6 +89,9 @@ Os testes unitários (JUnit 4, sem dispositivo) cobrem a lógica pura:
 - `TextSizeScaleTest`: limites e passo do tamanho do texto.
 - `DragTrackerTest`: posição do selo ao arrastar.
 - `PressTrackerTest`: diferença entre toque, segurar e arrastar.
+- `McuSignalTest`: códigos dos sinais do MCU e descrição dos valores.
+- `DiagnosticsReaderTest`: leitura de todos os sinais, com falha isolada em cada um.
+- `DiagnosticsFormatterTest`: texto da tela de diagnóstico.
 
 ```sh
 ./gradlew testDebugUnitTest
@@ -92,8 +105,16 @@ Escrito em Kotlin.
 
 ```text
 app/src/main/kotlin/app/fittovoltage/
-  McuVoltageSource.kt   chamada Binder ao im_mcu_service
-  VoltagePoller.kt      leitura periódica em thread de fundo
+  McuTransport.kt       leitura de valores do MCU por código
+  McuClient.kt          chamada Binder ao im_mcu_service
+  McuVoltageSource.kt   leitura da tensão (código 32)
+  McuSignal.kt          sinais do MCU, códigos e descrição dos valores
+  DiagnosticsReader.kt  lê todos os sinais, isolando as falhas
+  DiagnosticsFormatter.kt  texto da tela de diagnóstico
+  DiagnosticsActivity.kt   tela de diagnóstico do MCU
+  SignalReading.kt      resultado da leitura de um sinal
+  Poller.kt             leitura periódica em thread de fundo
+  VoltagePoller.kt      Poller da tensão
   OverlayService.kt     selo flutuante e gestos
   DragTracker.kt        posição do selo ao arrastar
   PressTracker.kt       decide entre toque e segurar
