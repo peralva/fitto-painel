@@ -30,7 +30,7 @@ A multimídia mede a tensão da própria alimentação (o MCU usa esse valor par
   | RÉ         | só com a ré engatada (sinal de ré do MCU)            |
   | Luzes      | só com as luzes ligadas (sinal de luzes do MCU); mostra o ícone verde das lanternas |
 
-  A velocidade vem do GPS do Android, e o app pede a permissão de localização ao ser aberto. ACC, ré e luzes vêm do MCU e só funcionam se o fio correspondente estiver ligado no carro; sem leitura, esses três selos ficam escondidos.
+  A velocidade vem do GPS do Android, e o app pede a permissão de localização ao ser aberto. No Android 10 ou mais novo é preciso escolher **Permitir o tempo todo**: sem isso o selo fica em `-- km/h` fora do app. Depois da permissão inicial, o app abre a tela dele nas configurações do Android para isso. ACC, ré e luzes vêm do MCU e só funcionam se o fio correspondente estiver ligado no carro; sem leitura, esses três selos ficam escondidos.
 - Na tela de configurações há uma caixa para ativar ou desativar cada selo. A mudança vale na hora, sem reiniciar o selo, e fica salva. Um selo desativado não aparece mesmo quando a condição dele é atendida.
 - **Tocar** em um selo abre as opções de tamanho, com os botões `-` e `+`. Tocar no selo de novo as fecha, e elas também saem sozinhas após 8 s sem uso. O tamanho vai de 12 a 72 sp e fica salvo por selo.
 - **Segurar** um selo por 1 segundo abre a tela de configurações do app.
@@ -43,7 +43,7 @@ A multimídia mede a tensão da própria alimentação (o MCU usa esse valor par
 1. Baixe o APK na página de [releases](../../releases) e copie-o para um pendrive.
 2. No aparelho, abra o APK pelo gerenciador de arquivos (pode ser preciso permitir fontes desconhecidas).
 3. Abra **Painel Fitto**. O app abre sozinho a tela do Android para a permissão de sobreposição; ative-a para o app. Se você sair sem ativar, feche e abra o app de novo para o pedido voltar.
-4. Volte ao app: os selos aparecem sozinhos. Conceda também a permissão de localização, usada pelo selo de velocidade.
+4. Volte ao app: os selos aparecem sozinhos. Conceda também a permissão de localização, usada pelo selo de velocidade, e, na tela que o app abre em seguida, escolha **Permissões > Local > Permitir o tempo todo**.
 
 A tela principal também mostra o valor bruto recebido do MCU e a mensagem de erro, se houver, o que ajuda no diagnóstico.
 
@@ -137,6 +137,7 @@ Os testes unitários (JUnit 4, sem dispositivo) cobrem a lógica pura:
 - `InternetStateTest`: detecção do momento em que a internet fica disponível.
 - `UpdateClientTest`: consulta e download, com verificação de tamanho e SHA-256.
 - `BootReceiverTest`: eventos que abrem os selos.
+- `LocationAccessTest`: qual permissão de localização ainda falta pedir.
 
 ```sh
 ./gradlew testDebugUnitTest
@@ -160,6 +161,7 @@ app/src/main/kotlin/app/fittopainel/
   SignalReading.kt      resultado da leitura de um sinal
   GpsTracker.kt         velocidade do GPS
   GpsStatus.kt          situação da leitura do GPS
+  LocationAccess.kt     permissão de localização que falta pedir
   GpsSpeedFormatter.kt  conversão e texto da velocidade
   Poller.kt             leitura periódica em thread de fundo
   VoltagePoller.kt      Poller da tensão

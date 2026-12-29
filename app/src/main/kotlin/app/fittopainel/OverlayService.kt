@@ -83,11 +83,6 @@ class OverlayService : Service() {
         applyVisibility(lightsBadge, BadgeId.LIGHTS)
     }
 
-    private fun showState(state: VehicleState) {
-        vehicleState = state
-        updateVisibility()
-    }
-
     private fun showGps(status: GpsStatus, metersPerSecond: Float?) {
         val known = status == GpsStatus.OK && metersPerSecond != null
         speedBadge.setContent(
@@ -105,8 +100,14 @@ class OverlayService : Service() {
             showGps(GpsStatus.NO_PERMISSION, null)
             return
         }
-        gpsStarted = true
-        gps.start()
+        gpsStarted = gps.start()
+    }
+
+    /** Chamado a cada leitura do MCU, o que também repete a tentativa de ligar o GPS se ela falhou. */
+    private fun showState(state: VehicleState) {
+        vehicleState = state
+        updateVisibility()
+        ensureGps()
     }
 
     override fun onCreate() {

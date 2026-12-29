@@ -18,11 +18,12 @@ class GpsTracker(
 
     private val locationManager = context.getSystemService(LocationManager::class.java)
 
+    /** Devolve false se o registro não foi feito e precisa ser tentado de novo. */
     @SuppressLint("MissingPermission")
-    fun start() {
+    fun start(): Boolean {
         if (LocationManager.GPS_PROVIDER !in locationManager.allProviders) {
             listener(GpsStatus.GPS_OFF, null)
-            return
+            return false
         }
         val enabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
         listener(if (enabled) GpsStatus.WAITING_FIX else GpsStatus.GPS_OFF, null)
@@ -31,7 +32,9 @@ class GpsTracker(
             locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, UPDATE_MS, 0f, this)
         } catch (e: SecurityException) {
             listener(GpsStatus.NO_PERMISSION, null)
+            return false
         }
+        return true
     }
 
     fun stop() {
