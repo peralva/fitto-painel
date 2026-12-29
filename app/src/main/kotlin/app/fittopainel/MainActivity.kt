@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Button
@@ -12,6 +13,7 @@ import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 
 /** Tela de configurações: concede a permissão, escolhe os selos e mostra a leitura bruta para diagnóstico. */
 class MainActivity : Activity() {
@@ -21,6 +23,7 @@ class MainActivity : Activity() {
     private lateinit var prefs: Prefs
     private lateinit var updatePanel: UpdatePanel
     private var askedForLocation = false
+    private var askedForBackground = false
     private var askedForOverlay = false
 
     private fun button(text: String, onClick: () -> Unit): Button {
@@ -49,14 +52,34 @@ class MainActivity : Activity() {
         )
     }
 
+    private fun isGranted(permission: String): Boolean =
+        checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    /** O Android 11 não oferece "o tempo todo" no diálogo: só na tela do app nas configurações. */
+    private fun openAppSettings() {
+        Toast.makeText(
+            this,
+            "Para ver a velocidade: Permissões > Local > Permitir o tempo todo",
+            Toast.LENGTH_LONG,
+        ).show()
+        startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")),
+        )
+    }
+
     /** O selo de velocidade usa o GPS; sem a permissão ele mostra "-- km/h". Pede só uma vez por abertura. */
     private fun requestLocationIfNeeded() {
-        if (askedForLocation) {
-            return
-        }
-        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+        val step = LocationAccess.nextStep(
+            Build.VERSION.SDK_INT,
+            isGranted(Manifest.permission.ACCESS_FINE_LOCATION),
+            isGranted(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
+        )
+        if (step == LocationStep.REQUEST_PERMISSION && !askedForLocation) {
             askedForLocation = true
             requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), REQUEST_LOCATION)
+        } else if (step == LocationStep.ALLOW_ALL_THE_TIME && !askedForBackground) {
+            askedForBackground = true
+            openAppSettings()
         }
     }
 
